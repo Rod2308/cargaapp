@@ -16,13 +16,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { ArrowLeft, Save, Trash2, Plus } from "lucide-react";
+import { ArrowLeft, Save, Trash2, Plus, Calendar, Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
 import { toastUndo, stripGenerated } from "@/lib/undo";
 
+
+import type { Database } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/_authenticated/app/sessao/$id/editar")({
   component: EditSessionPage,
@@ -65,28 +67,57 @@ function EditSessionPage() {
 
   const [notes, setNotes] = useState("");
   const [effort, setEffort] = useState<string>("");
+  const [dateStr, setDateStr] = useState("");
+  const [timeStr, setTimeStr] = useState("");
   const [edited, setEdited] = useState<Record<string, { reps: string; weight_kg: string }>>({});
 
   useEffect(() => {
     if (session) {
       setNotes(session.notes ?? "");
       setEffort(session.perceived_effort ? String(session.perceived_effort) : "");
+      if (session.started_at) {
+        const d = new Date(session.started_at);
+        setDateStr(format(d, "yyyy-MM-dd"));
+        setTimeStr(format(d, "HH:mm"));
+      }
     }
   }, [session]);
 
   const saveMeta = useMutation({
     mutationFn: async () => {
       const eff = effort === "" ? null : Number(effort);
+      const updatePayload: Database["public"]["Tables"]["sessions"]["Update"] = {
+        notes: notes || null,
+        perceived_effort: eff && eff >= 1 && eff <= 10 ? eff : null,
+      };
+
+      if (dateStr && timeStr) {
+        const safeTime = /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "12:00";
+        const newStart = new Date(`${dateStr}T${safeTime}:00`);
+        if (!isNaN(newStart.getTime())) {
+          updatePayload.started_at = newStart.toISOString();
+          if (session?.started_at && session?.ended_at) {
+            const durMs = new Date(session.ended_at).getTime() - new Date(session.started_at).getTime();
+            if (durMs > 0) {
+              updatePayload.ended_at = new Date(newStart.getTime() + durMs).toISOString();
+            }
+          }
+        }
+      }
+
       const { error } = await supabase
         .from("sessions")
-        .update({ notes: notes || null, perceived_effort: eff && eff >= 1 && eff <= 10 ? eff : null })
+        .update(updatePayload)
         .eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Anotações salvas");
+      toast.success("Informações do treino salvas");
       qc.invalidateQueries({ queryKey: ["session", id] });
       qc.invalidateQueries({ queryKey: ["history-sessions"] });
+      qc.invalidateQueries({ queryKey: ["recent-sessions"] });
+      qc.invalidateQueries({ queryKey: ["month-sessions"] });
+      qc.invalidateQueries({ queryKey: ["last7-sessions"] });
     },
     onError: (e: any) => toast.error(e.message),
   });
@@ -213,7 +244,33 @@ function EditSessionPage() {
       </div>
 
       {/* Meta */}
-      <div className="card-lift mt-6 space-y-3 p-4">
+      <div className="card-lift mt-6 space-y-3.5 p-4 rounded-xl border border-border/70">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+          <label className="block">
+            <span className="text-eyebrow text-muted-foreground flex items-center gap-1">
+              <Calendar className="size-3" /> Data do treino
+            </span>
+            <Input
+              type="date"
+              value={dateStr}
+              max={format(new Date(), "yyyy-MM-dd")}
+              onChange={(e) => setDateStr(e.target.value)}
+              className="mt-1 h-10 text-xs sm:text-sm"
+            />
+          </label>
+          <label className="block">
+            <span className="text-eyebrow text-muted-foreground flex items-center gap-1">
+              <Clock className="size-3" /> Hora de início
+            </span>
+            <Input
+              type="time"
+              value={timeStr}
+              onChange={(e) => setTimeStr(e.target.value)}
+              className="mt-1 h-10 text-xs sm:text-sm"
+            />
+          </label>
+        </div>
+
         <label className="block">
           <span className="text-eyebrow text-muted-foreground">Esforço percebido (1-10)</span>
           <Input
@@ -223,7 +280,7 @@ function EditSessionPage() {
             max={10}
             value={effort}
             onChange={(e) => setEffort(e.target.value)}
-            className="mt-1 h-10 max-w-24"
+            className="mt-1 h-10 max-w-24 text-xs sm:text-sm"
           />
         </label>
         <label className="block">
@@ -232,11 +289,11 @@ function EditSessionPage() {
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Como foi o treino? Sensações, dores, progresso..."
-            className="mt-1 min-h-24"
+            className="mt-1 min-h-20 text-xs leading-relaxed"
           />
         </label>
-        <Button onClick={() => saveMeta.mutate()} disabled={saveMeta.isPending} size="sm">
-          <Save className="size-4" /> Salvar anotações
+        <Button onClick={() => saveMeta.mutate()} disabled={saveMeta.isPending} size="sm" className="h-10 gap-2">
+          <Save className="size-4" /> Salvar alterações
         </Button>
       </div>
 

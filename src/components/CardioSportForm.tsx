@@ -1,8 +1,8 @@
-﻿import { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { format, subDays } from "date-fns";
 import { toast } from "sonner";
-import { Trophy, ArrowLeft, Gauge, Flame, Calendar, Clock } from "lucide-react";
+import { Trophy, ArrowLeft, Gauge, Calendar, Clock, Timer } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,6 +35,7 @@ const INTENSITY_RPE_MAP: Record<string, number> = {
 type Props = {
   userId: string;
   defaultDate?: string;
+  defaultTime?: string;
   initialActivity?: string;
   onSuccess?: () => void;
   onCancel?: () => void;
@@ -44,6 +45,7 @@ type Props = {
 export function CardioSportForm({
   userId,
   defaultDate,
+  defaultTime,
   initialActivity = "Esteira",
   onSuccess,
   onCancel,
@@ -58,6 +60,7 @@ export function CardioSportForm({
   const [customName, setCustomName] = useState<string>("");
   const [durationMin, setDurationMin] = useState<string>("30");
   const [dateStr, setDateStr] = useState<string>(defaultDate || todayStr);
+  const [timeStr, setTimeStr] = useState<string>(defaultTime || format(new Date(), "HH:mm"));
   const [distanceKm, setDistanceKm] = useState<string>("");
   const [intensity, setIntensity] = useState<IntensityLevel>("");
   const [notes, setNotes] = useState<string>("");
@@ -90,7 +93,17 @@ export function CardioSportForm({
       if (dateStr > todayStr) throw new Error("Não é possível registrar atividades em datas futuras");
       if (dateStr < minStr) throw new Error(`Só é possível registrar atividades dos últimos ${MAX_RETRO_DAYS} dias`);
 
-      const startedAt = new Date(`${dateStr}T12:00:00`);
+      const safeTime = timeStr && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : format(new Date(), "HH:mm");
+      const startedAt = new Date(`${dateStr}T${safeTime}:00`);
+
+      if (isNaN(startedAt.getTime())) {
+        throw new Error("Data ou horário inválido");
+      }
+
+      if (startedAt.getTime() > Date.now()) {
+        throw new Error("Não é possível registrar atividades em data/horário futuro");
+      }
+
       const endedAt = new Date(startedAt.getTime() + dur * 60_000);
 
       const parsedDistance = distanceKm ? parseFloat(distanceKm.replace(",", ".")) : null;
@@ -179,10 +192,10 @@ export function CardioSportForm({
         console.warn("[CardioSportForm] Falha não impeditiva ao registrar set extra:", err);
       }
 
-      return session;
+      return { session, startedAt };
     },
-    onSuccess: () => {
-      toast.success("Atividade registrada com sucesso!");
+    onSuccess: ({ startedAt }) => {
+      toast.success(`Atividade registrada em ${format(startedAt, "dd/MM/yyyy 'às' HH:mm")}!`);
       qc.invalidateQueries({ queryKey: ["recovery"] });
       qc.invalidateQueries({ queryKey: ["recent-sessions"] });
       qc.invalidateQueries({ queryKey: ["month-sessions"] });
@@ -202,7 +215,7 @@ export function CardioSportForm({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
         >
           <ArrowLeft className="size-3.5" />
           Trocar modalidade
@@ -220,25 +233,10 @@ export function CardioSportForm({
         />
       </div>
 
-      {/* Duração e Data */}
-      <div className="grid grid-cols-2 gap-3 pt-1">
+      {/* Data e Horário lado a lado */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-1">
         <div>
-          <Label className="text-xs font-semibold flex items-center gap-1">
-            <Clock className="size-3.5 text-muted-foreground" />
-            Duração (min) *
-          </Label>
-          <Input
-            type="number"
-            min={1}
-            max={600}
-            value={durationMin}
-            onChange={(e) => setDurationMin(e.target.value)}
-            className="mt-1"
-            placeholder="30"
-          />
-        </div>
-        <div>
-          <Label className="text-xs font-semibold flex items-center gap-1">
+          <Label className="text-xs font-semibold flex items-center gap-1.5">
             <Calendar className="size-3.5 text-muted-foreground" />
             Data *
           </Label>
@@ -248,18 +246,70 @@ export function CardioSportForm({
             min={minStr}
             max={todayStr}
             onChange={(e) => setDateStr(e.target.value)}
-            className="mt-1"
+            className="mt-1 h-11 text-xs sm:text-sm"
+          />
+        </div>
+        <div>
+          <Label className="text-xs font-semibold flex items-center gap-1.5">
+            <Clock className="size-3.5 text-muted-foreground" />
+            Hora de início *
+          </Label>
+          <Input
+            type="time"
+            value={timeStr}
+            onChange={(e) => setTimeStr(e.target.value)}
+            className="mt-1 h-11 text-xs sm:text-sm"
           />
         </div>
       </div>
 
-      {/* Distância, Pace e Intensidade */}
-      <div className="grid grid-cols-2 gap-3">
+      {/* Atalhos rápidos de horário */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[11px] font-medium text-muted-foreground mr-0.5">Horários:</span>
+        {[
+          { label: "07:00", val: "07:00" },
+          { label: "12:00", val: "12:00" },
+          { label: "17:30", val: "17:30" },
+          { label: "19:30", val: "19:30" },
+          ...(dateStr === todayStr ? [{ label: "Agora", val: format(new Date(), "HH:mm") }] : []),
+        ].map((t) => (
+          <button
+            key={t.label}
+            type="button"
+            onClick={() => setTimeStr(t.val)}
+            className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-all ${
+              timeStr === t.val
+                ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                : "border border-border/70 bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Duração e Distância */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+        <div>
+          <Label className="text-xs font-semibold flex items-center gap-1.5">
+            <Timer className="size-3.5 text-muted-foreground" />
+            Duração (min) *
+          </Label>
+          <Input
+            type="number"
+            min={1}
+            max={600}
+            value={durationMin}
+            onChange={(e) => setDurationMin(e.target.value)}
+            className="mt-1 h-11 text-xs sm:text-sm"
+            placeholder="30"
+          />
+        </div>
         <div>
           <Label className="text-xs font-semibold flex items-center justify-between">
             <span>Distância (km)</span>
             {calculatedPace && (
-              <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+              <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
                 Pace: {calculatedPace}
               </span>
             )}
@@ -271,25 +321,27 @@ export function CardioSportForm({
             placeholder={activityMeta?.supportsDistance ? "Ex: 5.0" : "Opcional"}
             value={distanceKm}
             onChange={(e) => setDistanceKm(e.target.value)}
-            className="mt-1"
+            className="mt-1 h-11 text-xs sm:text-sm"
           />
         </div>
-        <div>
-          <Label className="text-xs font-semibold flex items-center gap-1">
-            <Gauge className="size-3.5 text-muted-foreground" />
-            Intensidade
-          </Label>
-          <Select value={intensity} onValueChange={(v) => setIntensity(v as IntensityLevel)}>
-            <SelectTrigger className="mt-1">
-              <SelectValue placeholder="Opcional" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="leve">Leve</SelectItem>
-              <SelectItem value="moderada">Moderada</SelectItem>
-              <SelectItem value="intensa">Intensa</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      </div>
+
+      {/* Intensidade */}
+      <div>
+        <Label className="text-xs font-semibold flex items-center gap-1.5">
+          <Gauge className="size-3.5 text-muted-foreground" />
+          Intensidade (opcional)
+        </Label>
+        <Select value={intensity} onValueChange={(v) => setIntensity(v as IntensityLevel)}>
+          <SelectTrigger className="mt-1 h-11 text-xs sm:text-sm">
+            <SelectValue placeholder="Selecione a intensidade percebida" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="leve" className="text-xs sm:text-sm">Leve (esforço tranquilo, respiração suave)</SelectItem>
+            <SelectItem value="moderada" className="text-xs sm:text-sm">Moderada (ritmo constante, suor moderado)</SelectItem>
+            <SelectItem value="intensa" className="text-xs sm:text-sm">Intensa (máximo esforço, respiração ofegante)</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Observações */}
@@ -300,7 +352,7 @@ export function CardioSportForm({
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={2}
-          className="mt-1 resize-none text-xs"
+          className="mt-1 resize-none text-xs leading-relaxed"
         />
       </div>
 
@@ -312,6 +364,7 @@ export function CardioSportForm({
             variant="outline"
             onClick={onCancel}
             disabled={saveMutation.isPending}
+            className="w-full sm:w-auto h-11"
           >
             Cancelar
           </Button>
@@ -320,7 +373,7 @@ export function CardioSportForm({
           type="button"
           onClick={() => saveMutation.mutate()}
           disabled={saveMutation.isPending}
-          className="gap-2 shadow-soft font-semibold"
+          className="w-full sm:w-auto h-11 gap-2 shadow-soft font-semibold"
         >
           <Trophy className="size-4" />
           {saveMutation.isPending ? "Registrando..." : "Registrar atividade"}

@@ -37,9 +37,9 @@ export function CardioSportDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>Registrar Cardio / Esporte</DialogTitle>
+      <DialogContent className="w-[calc(100vw-1.5rem)] sm:w-full max-w-lg max-h-[92vh] overflow-y-auto p-4 sm:p-6 rounded-2xl border-border/80 shadow-2xl">
+        <DialogHeader className="text-left">
+          <DialogTitle className="text-base sm:text-lg font-bold tracking-tight">Registrar Cardio / Esporte</DialogTitle>
         </DialogHeader>
         <CardioSportForm
           userId={userId}
