@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { format, subDays } from "date-fns";
 import { toast } from "sonner";
-import { Trophy, ArrowLeft, Gauge, Calendar, Clock, Timer } from "lucide-react";
+import { Trophy, ArrowLeft, Gauge, Calendar, Clock, Timer, Search, ChevronRight, Activity } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ import {
   findActivityByName,
   calculatePace,
   saveRecentActivity,
+  ACTIVITY_CATEGORIES,
 } from "@/lib/activities-catalog";
 
 const MAX_RETRO_DAYS = 90;
@@ -58,6 +59,7 @@ export function CardioSportForm({
 
   const [activity, setActivity] = useState<string>(initialActivity);
   const [customName, setCustomName] = useState<string>("");
+  const [isSelectingActivity, setIsSelectingActivity] = useState(false);
   const [durationMin, setDurationMin] = useState<string>("30");
   const [dateStr, setDateStr] = useState<string>(defaultDate || todayStr);
   const [timeStr, setTimeStr] = useState<string>(defaultTime || format(new Date(), "HH:mm"));
@@ -65,9 +67,16 @@ export function CardioSportForm({
   const [intensity, setIntensity] = useState<IntensityLevel>("");
   const [notes, setNotes] = useState<string>("");
 
+  const effectiveActivityName = activity === "Outro" ? customName.trim() || "Atividade personalizada" : activity;
+
   const activityMeta = useMemo(() => {
-    return findActivityByName(activity === "Outro" ? customName : activity);
-  }, [activity, customName]);
+    return findActivityByName(effectiveActivityName);
+  }, [effectiveActivityName]);
+
+  const catMeta = useMemo(() => {
+    if (!activityMeta?.category) return null;
+    return ACTIVITY_CATEGORIES.find((c) => c.id === activityMeta.category);
+  }, [activityMeta]);
 
   // Cálculo dinâmico do Pace em tempo real quando distância e duração forem preenchidos
   const calculatedPace = useMemo(() => {
@@ -82,7 +91,7 @@ export function CardioSportForm({
   const saveMutation = useMutation({
     mutationFn: async () => {
       const finalName = activity === "Outro" ? customName.trim() : activity;
-      if (!finalName) throw new Error("Informe o nome da atividade");
+      if (!finalName) throw new Error("Informe o nome da modalidade");
 
       const dur = Number(durationMin);
       if (!dur || dur <= 0 || !Number.isFinite(dur)) {
@@ -209,32 +218,81 @@ export function CardioSportForm({
     },
   });
 
+  // Tela 1: Busca e Seleção de Modalidade
+  if (isSelectingActivity) {
+    return (
+      <div className="space-y-3 animate-in fade-in duration-200">
+        <div className="flex items-center justify-between pb-1 border-b border-border/60">
+          <button
+            type="button"
+            onClick={() => setIsSelectingActivity(false)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline active:scale-95 transition-all py-1 cursor-pointer"
+          >
+            <ArrowLeft className="size-3.5" />
+            Voltar para o formulário
+          </button>
+          <span className="text-xs font-medium text-muted-foreground">Catálogo de Esportes</span>
+        </div>
+
+        <ActivitySelector
+          selectedActivity={activity}
+          onSelectActivity={(name) => {
+            setActivity(name);
+            setIsSelectingActivity(false);
+          }}
+          customActivityName={customName}
+          onChangeCustomName={setCustomName}
+          onDone={() => setIsSelectingActivity(false)}
+        />
+      </div>
+    );
+  }
+
+  // Tela 2: Formulário Compacto Otimizado para Celular
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5 animate-in fade-in duration-200">
       {onBack && (
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer py-0.5"
         >
           <ArrowLeft className="size-3.5" />
-          Trocar modalidade
+          Trocar tipo (Musculação / Cardio)
         </button>
       )}
 
-      {/* Seletor Integrado de Atividades */}
-      <div>
-        <Label className="text-xs font-semibold mb-1.5 block">Modalidade *</Label>
-        <ActivitySelector
-          selectedActivity={activity}
-          onSelectActivity={setActivity}
-          customActivityName={customName}
-          onChangeCustomName={setCustomName}
-        />
+      {/* Card da Modalidade Selecionada com Botão Trocar */}
+      <div className="rounded-xl border border-border/80 bg-card p-3 shadow-xs">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="grid size-10 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
+              <span className="text-lg">{catMeta?.icon ?? "🏃"}</span>
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                Modalidade
+              </p>
+              <p className="font-display font-bold text-sm sm:text-base text-foreground truncate">
+                {effectiveActivityName}
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setIsSelectingActivity(true)}
+            className="h-9 gap-1.5 text-xs font-semibold shrink-0 cursor-pointer"
+          >
+            <Search className="size-3.5 text-muted-foreground" />
+            <span>Trocar</span>
+          </Button>
+        </div>
       </div>
 
       {/* Data e Horário lado a lado */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-1">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         <div>
           <Label className="text-xs font-semibold flex items-center gap-1.5">
             <Calendar className="size-3.5 text-muted-foreground" />
@@ -277,7 +335,7 @@ export function CardioSportForm({
             key={t.label}
             type="button"
             onClick={() => setTimeStr(t.val)}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-all ${
+            className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer ${
               timeStr === t.val
                 ? "bg-primary text-primary-foreground font-semibold shadow-xs"
                 : "border border-border/70 bg-secondary/40 text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -373,7 +431,7 @@ export function CardioSportForm({
           type="button"
           onClick={() => saveMutation.mutate()}
           disabled={saveMutation.isPending}
-          className="w-full sm:w-auto h-11 gap-2 shadow-soft font-semibold"
+          className="w-full sm:w-auto h-11 gap-2 shadow-soft font-semibold cursor-pointer"
         >
           <Trophy className="size-4" />
           {saveMutation.isPending ? "Registrando..." : "Registrar atividade"}
