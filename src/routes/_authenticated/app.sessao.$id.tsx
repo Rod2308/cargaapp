@@ -37,7 +37,10 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ExerciseDemo } from "@/components/ExerciseDemo";
-import { ArrowLeft, Check, Flag, Pencil, Trash2, X, Plus, Ban, Timer, Activity, Heart, Flame, Ruler, FileUp, StickyNote, Sparkles, TrendingUp, TrendingDown, History as HistoryIcon, Minus as MinusIcon } from "lucide-react";
+import { LastTimeHint } from "@/components/LastTimeHint";
+import { lastSessionByExercise } from "@/lib/last-loads";
+import { applyOverrides, loadOverrides, saveOverrides, type SessionOverrides } from "@/lib/session-overrides";
+import { ArrowLeft, Check, Flag, Pencil, Trash2, X, Plus, Ban, Timer, Activity, Heart, Flame, Ruler, FileUp, StickyNote, Sparkles, TrendingUp, TrendingDown, Minus as MinusIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { toastUndo, stripGenerated } from "@/lib/undo";
@@ -81,7 +84,7 @@ function SessionPage() {
     retry: (count) => (typeof navigator !== "undefined" ? navigator.onLine : true) && count < 2,
   });
 
-  const { data: items = [] } = useQuery({
+  const { data: planItems = [] } = useQuery({
     queryKey: ["session-plan", id],
     enabled: !!session?.workout_id,
     queryFn: async () => {
@@ -95,6 +98,15 @@ function SessionPage() {
     },
     retry: (count) => (typeof navigator !== "undefined" ? navigator.onLine : true) && count < 2,
   });
+
+  // Tirar ou trocar exercício durante o treino vale só para esta sessão.
+  const [overrides, setOverrides] = useState<SessionOverrides>(() => loadOverrides(id));
+  const updateOverrides = (fn: (prev: SessionOverrides) => SessionOverrides) => {
+    const next = fn(loadOverrides(id));
+    saveOverrides(id, next);
+    setOverrides(next);
+  };
+  const items = useMemo(() => applyOverrides(planItems as any[], overrides), [planItems, overrides]);
 
   const { data: sets = [] } = useQuery({
     queryKey: ["session-sets", id],
@@ -143,8 +155,8 @@ function SessionPage() {
   // Salva snapshot sempre que os dados do treino em andamento mudam.
   useEffect(() => {
     if (!session && items.length === 0 && sets.length === 0) return;
-    void saveSessionSnapshot(id, { session, items, sets, rest: restSnapshot });
-  }, [id, session, items, sets, restSnapshot]);
+    void saveSessionSnapshot(id, { session, items: planItems as any[], sets, rest: restSnapshot });
+  }, [id, session, items, planItems, sets, restSnapshot]);
 
   // Últimos sets por exercício (excluindo esta sessão) — base para as sugestões
   const exerciseIds = useMemo(
@@ -162,32 +174,14 @@ function SessionPage() {
         .neq("session_id", id)
         .in("exercise_id", exerciseIds)
         .order("completed_at", { ascending: false })
-        .limit(200);
+        .limit(1000);
       return (data ?? []) as any[];
     },
   });
 
   // Histórico de referência: última vez que o usuário fez cada exercício
   // (sessão mais recente diferente desta), com as séries na ordem registrada.
-  const lastByExercise = useMemo(() => {
-    const map = new Map<string, { date: string; sets: any[] }>();
-    for (const r of prevSets as any[]) {
-      const cur = map.get(r.exercise_id);
-      if (!cur) {
-        map.set(r.exercise_id, { date: r.completed_at, sets: [r] });
-      } else if (cur.sets[0].session_id === r.session_id) {
-        cur.sets.push(r);
-      }
-    }
-    for (const v of map.values()) {
-      v.sets.sort(
-        (a, b) =>
-          (a.set_number ?? 0) - (b.set_number ?? 0) ||
-          String(a.completed_at).localeCompare(String(b.completed_at)),
-      );
-    }
-    return map;
-  }, [prevSets]);
+  const lastByExercise = useMemo(() => lastSessionByExercise(prevSets as any[]), [prevSets]);
 
   const suggestionsByItem = useMemo(() => {
     const map = new Map<string, Suggestion>();
@@ -285,6 +279,10 @@ function SessionPage() {
 
   const updateTargetWeight = useMutation({
     mutationFn: async ({ itemId, weight }: { itemId: string; weight: number | null }) => {
+      if (overrides.swaps[itemId]) {
+        toast.info("Exercício trocado só hoje: a carga alvo do plano não muda.");
+        return;
+      }
       qc.setQueryData(["session-plan", id], (prev: any[] = []) =>
         prev.map((it) => (it.id === itemId ? { ...it, target_weight_kg: weight } : it)),
       );
@@ -312,86 +310,60 @@ function SessionPage() {
 
   const removeExerciseItem = useMutation({
     mutationFn: async (item: { id: string; exercise_id: string }) => {
-      // Snapshots para permitir "Desfazer" (exercício do plano + séries feitas).
-      const itemSnap = ((qc.getQueryData<any[]>(["session-plan", id]) ?? []) as any[]).find(
-        (it) => it.id === item.id,
-      );
+      const name = (items as any[]).find((it) => it.id === item.id)?.exercises?.name;
       const setsSnap = ((qc.getQueryData<any[]>(["session-sets", id]) ?? []) as any[]).filter(
         (s) => s.workout_exercise_id === item.id,
       );
-      qc.setQueryData(["session-sets", id], (prev: any[] = []) =>
-        prev.filter((s) => s.workout_exercise_id !== item.id),
-      );
-      qc.setQueryData(["session-plan", id], (prev: any[] = []) =>
-        prev.filter((it) => it.id !== item.id),
-      );
-      await enqueueOp({
-        kind: "delete",
-        table: "session_sets",
-        match: { session_id: id, workout_exercise_id: item.id },
-      });
-      await enqueueOp({ kind: "delete", table: "workout_exercises", match: { id: item.id } });
-      await syncPending();
+      const hide = async () => {
+        updateOverrides((o) => ({ ...o, hidden: [...o.hidden.filter((x) => x !== item.id), item.id] }));
+        if (setsSnap.length === 0) return;
+        qc.setQueryData(["session-sets", id], (prev: any[] = []) =>
+          prev.filter((s) => s.workout_exercise_id !== item.id),
+        );
+        await enqueueOp({
+          kind: "delete",
+          table: "session_sets",
+          match: { session_id: id, workout_exercise_id: item.id },
+        });
+        await syncPending();
+      };
+      const refreshSets = () => qc.invalidateQueries({ queryKey: ["session-sets", id] });
+      await hide();
       toastUndo({
-        message: "Exercício removido",
-        description: itemSnap?.exercises?.name ?? undefined,
+        message: "Exercício tirado do treino de hoje",
+        description: name ? `${name} continua no seu plano.` : undefined,
         onUndo: async () => {
-          if (!itemSnap) throw new Error("Não há dados para restaurar");
-          await enqueueOp({ kind: "insert", table: "workout_exercises", row: stripGenerated(itemSnap) });
+          updateOverrides((o) => ({ ...o, hidden: o.hidden.filter((x) => x !== item.id) }));
           for (const s of setsSnap) {
             await enqueueOp({ kind: "insert", table: "session_sets", row: stripGenerated(s) });
           }
-          await syncPending();
+          if (setsSnap.length) await syncPending();
         },
-        onRestored: () => {
-          qc.invalidateQueries({ queryKey: ["session-plan", id] });
-          qc.invalidateQueries({ queryKey: ["session-sets", id] });
-        },
-        onRedo: async () => {
-          await enqueueOp({
-            kind: "delete",
-            table: "session_sets",
-            match: { session_id: id, workout_exercise_id: item.id },
-          });
-          await enqueueOp({ kind: "delete", table: "workout_exercises", match: { id: item.id } });
-          await syncPending();
-        },
-        onRedone: () => {
-          qc.invalidateQueries({ queryKey: ["session-plan", id] });
-          qc.invalidateQueries({ queryKey: ["session-sets", id] });
-        },
-
+        onRestored: refreshSets,
+        onRedo: hide,
+        onRedone: refreshSets,
       });
     },
     onError: (e: any) => toast.error(e.message),
-    onSettled: () => {
-      qc.invalidateQueries({ queryKey: ["session-plan", id] });
-      qc.invalidateQueries({ queryKey: ["session-sets", id] });
-    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ["session-sets", id] }),
   });
 
-  // Troca o exercício do plano por um substituto (quando o aparelho está
-  // ocupado/indisponível), mantendo séries, reps e descanso planejados.
+  // Troca o exercício só nesta sessão (aparelho ocupado/indisponível),
+  // mantendo séries, reps e descanso planejados. O plano não muda.
   const swapExercise = useMutation({
     mutationFn: async ({ itemId, exerciseId }: { itemId: string; exerciseId: string }) => {
       const replacement = (allExercises as any[]).find((e) => e.id === exerciseId);
       if (!replacement) throw new Error("Exercício substituto não encontrado.");
-      qc.setQueryData(["session-plan", id], (prev: any[] = []) =>
-        prev.map((it) =>
-          it.id === itemId ? { ...it, exercise_id: exerciseId, exercises: replacement } : it,
-        ),
-      );
-      await enqueueOp({
-        kind: "update",
-        table: "workout_exercises",
-        match: { id: itemId },
-        patch: { exercise_id: exerciseId },
+      const original = (planItems as any[]).find((it) => it.id === itemId);
+      updateOverrides((o) => {
+        const swaps = { ...o.swaps };
+        if (original?.exercise_id === exerciseId) delete swaps[itemId];
+        else swaps[itemId] = replacement;
+        return { ...o, swaps };
       });
-      await syncPending();
-      toast.success(`Trocado por ${replacement.name}`);
+      toast.success(`Hoje: ${replacement.name}. Seu plano não muda.`);
     },
     onError: (e: any) => toast.error(e?.message ?? "Não consegui trocar o exercício."),
-    onSettled: () => qc.invalidateQueries({ queryKey: ["session-plan", id] }),
   });
 
 
@@ -789,9 +761,9 @@ function SessionPage() {
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Remover {it.exercises.name}?</AlertDialogTitle>
+                            <AlertDialogTitle>Tirar {it.exercises.name} de hoje?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              O exercício será removido deste treino{done.length > 0 ? ` junto com ${done.length} série(s) já registrada(s)` : ""}. Essa ação não pode ser desfeita.
+                              Ele sai só do treino de hoje{done.length > 0 ? `, junto com ${done.length} série(s) já registrada(s) hoje` : ""}, e continua no seu plano. Para tirar de vez, edite o treino em Treinos.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -1038,13 +1010,6 @@ async function syncPending() {
   }
 }
 
-function formatRefSet(s: any): string {
-  if (!s) return "";
-  const reps = s.reps != null ? `${s.reps}` : "?";
-  return s.weight_kg != null ? `${s.weight_kg} kg × ${reps}` : `${reps} reps`;
-}
-
-/** Mostra, de forma informativa, o que foi feito na última vez neste exercício. */
 /**
  * Marca o exercício como indisponível hoje e sugere substitutos do mesmo
  * grupo muscular (priorizando equipamento parecido) já cadastrados.
@@ -1109,21 +1074,6 @@ function SwapExerciseButton({
         )}
       </PopoverContent>
     </Popover>
-  );
-}
-
-function LastTimeHint({ reference }: { reference: { date: string; sets: any[] } }) {
-  const when = new Date(reference.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
-  return (
-    <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 rounded-lg bg-secondary/50 px-2.5 py-1.5 text-[11px] text-muted-foreground">
-      <HistoryIcon className="size-3.5 shrink-0" />
-      <span className="font-medium">Última vez ({when}):</span>
-      {reference.sets.map((s, i) => (
-        <span key={i} className="rounded bg-background/70 px-1.5 py-0.5">
-          {i + 1}ª {formatRefSet(s)}
-        </span>
-      ))}
-    </p>
   );
 }
 

@@ -4,6 +4,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Route as AuthedRoute } from "./route";
 import { ExerciseDemo } from "@/components/ExerciseDemo";
+import { LastTimeHint } from "@/components/LastTimeHint";
+import { lastSessionByExercise } from "@/lib/last-loads";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -214,20 +216,23 @@ function WorkoutEditor() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["workout-exercises", id] }),
   });
 
-  const itemIds = useMemo(() => items.map((it: any) => it.id), [items]);
+  // Histórico por exercício, em qualquer treino (atual ou antigo), e não só neste plano.
+  const exerciseIds = useMemo(() => Array.from(new Set(items.map((it: any) => it.exercise_id as string))), [items]);
   const { data: recentSets = [] } = useQuery({
-    enabled: itemIds.length > 0,
-    queryKey: ["workout-recent-sets", id, itemIds],
+    enabled: exerciseIds.length > 0 && !!workout?.user_id,
+    queryKey: ["workout-recent-sets", id, workout?.user_id, exerciseIds],
     queryFn: async () => {
       const { data } = await supabase
         .from("session_sets")
-        .select("weight_kg, reps, rpe, session_id, completed_at, workout_exercise_id")
-        .in("workout_exercise_id", itemIds)
+        .select("weight_kg, reps, rpe, set_number, session_id, completed_at, exercise_id, sessions!inner(user_id)")
+        .eq("sessions.user_id", workout!.user_id)
+        .in("exercise_id", exerciseIds)
         .order("completed_at", { ascending: false })
-        .limit(300);
+        .limit(1000);
       return data ?? [];
     },
   });
+  const lastByExercise = useMemo(() => lastSessionByExercise(recentSets as any[]), [recentSets]);
 
   // Cardio sessions imported from watch/app linked to THIS workout — last 14 days.
   const { data: cardioLoads = [] } = useQuery({
@@ -249,7 +254,7 @@ function WorkoutEditor() {
   const suggestionsByItem = useMemo(() => {
     const map = new Map<string, Suggestion>();
     for (const it of items as any[]) {
-      const rows = (recentSets as any[]).filter((r) => r.workout_exercise_id === it.id);
+      const rows = (recentSets as any[]).filter((r) => r.exercise_id === it.exercise_id);
       map.set(
         it.id,
         suggestAdjustment({
@@ -640,6 +645,7 @@ function WorkoutEditor() {
                     <FieldNum label="Carga (kg)" step={0.5} value={it.target_weight_kg ?? ""} onSave={(v) => updateItem.mutate({ itemId: it.id, patch: { target_weight_kg: v || null } })} />
                     <FieldNum label="Desc. (s)" value={it.target_rest_seconds} onSave={(v) => updateItem.mutate({ itemId: it.id, patch: { target_rest_seconds: v } })} />
                   </div>
+                  {lastByExercise.has(it.exercise_id) && <LastTimeHint reference={lastByExercise.get(it.exercise_id)!} />}
                   <SuggestionRow
                     suggestion={suggestionsByItem.get(it.id)}
                     currentWeight={it.target_weight_kg ?? null}
