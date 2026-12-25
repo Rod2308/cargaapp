@@ -167,19 +167,6 @@ function inferGroupFromText(text: string | undefined | null): string | null {
 
 }
 
-const FALLBACK_IMAGE_BY_GROUP: Record<string, string> = {
-  Peito: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg",
-  Costas: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Lat_Pulldown/0.jpg",
-  Ombros: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Military_Press/0.jpg",
-  Tríceps: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown_-_Rope_Attachment/0.jpg",
-  Bíceps: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Curl/0.jpg",
-  Pernas: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Squat/0.jpg",
-  Glúteos: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Hip_Thrust/0.jpg",
-  Panturrilha: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Calf_Raises/0.jpg",
-  Abdômen: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Crunches/0.jpg",
-  Cardio: "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Running_Treadmill/0.jpg",
-};
-
 const FALLBACK_EQUIPMENT_BY_GROUP: Record<string, string> = {
   Peito: "Banco",
   Costas: "Polia",
@@ -782,13 +769,13 @@ export function ImportWorkoutPlanDialog({
     if (byName) return byName;
     const fallbackGroup = group ?? inferGroupFromText(name);
     if (!fallbackGroup) return null;
-    const image_url = FALLBACK_IMAGE_BY_GROUP[fallbackGroup];
     const equipment = FALLBACK_EQUIPMENT_BY_GROUP[fallbackGroup];
-    if (!image_url && !equipment) return null;
+    if (!equipment) return null;
     return {
       muscle_group: fallbackGroup,
-      equipment: equipment ?? "Livre",
-      image_url: image_url ?? "",
+      equipment,
+      // Sem imagem genérica: ela mostraria outro movimento. O app oferece o vídeo.
+      image_url: "",
     };
   };
 
@@ -1116,7 +1103,7 @@ export function ImportWorkoutPlanDialog({
             // 1) mini-dicionário local só quando é match exato pelo nome;
             // 2) senão tenta a mesma base pública usada pelo restante do
             //    catálogo (free-exercise-db) para achar uma imagem de verdade;
-            // 3) só então cai no fallback genérico por grupo.
+            // 3) sem match, fica sem imagem e o app oferece a busca de vídeo.
             let image_url: string | null = DEFAULT_METADATA_BY_NAME[stripAccents(n)]?.image_url ?? null;
             let equipment: string | null = DEFAULT_METADATA_BY_NAME[stripAccents(n)]?.equipment ?? null;
             let group: string | null = detectedGroup ?? metadata?.muscle_group ?? null;
@@ -1131,11 +1118,10 @@ export function ImportWorkoutPlanDialog({
                   group = group ?? found.muscle_group;
                 }
               } catch {
-                /* base indisponível — segue para o fallback genérico */
+                /* base indisponível — segue sem imagem */
               }
             }
 
-            if (!image_url) image_url = metadata?.image_url || null;
             if (!equipment) equipment = metadata?.equipment ?? null;
 
             return {

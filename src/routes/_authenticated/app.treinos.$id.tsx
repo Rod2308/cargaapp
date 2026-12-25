@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Route as AuthedRoute } from "./route";
+import { ExerciseDemo } from "@/components/ExerciseDemo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -434,15 +435,15 @@ function WorkoutEditor() {
                   {filtered.map((e) => {
                     const added = addedIds.has(e.id);
                     return (
+                      <div key={e.id} className="flex items-center">
                       <button
-                        key={e.id}
                         onClick={() => {
                           if (added) return;
                           const maxIdx = (items as any[]).reduce((m, it) => Math.max(m, it.order_idx ?? 0), -1);
                           addExercise.mutate({ exerciseId: e.id, orderIdx: maxIdx + 1 + pendingAddsRef.current++ });
                         }}
                         disabled={added || addExercise.isPending}
-                        className="flex w-full items-center justify-between rounded-lg p-3 text-left transition-colors hover:bg-secondary disabled:cursor-default"
+                        className="flex min-w-0 flex-1 items-center justify-between rounded-lg p-3 text-left transition-colors hover:bg-secondary disabled:cursor-default"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-medium">{e.name}</p>
@@ -456,6 +457,8 @@ function WorkoutEditor() {
                           <Plus className="size-4 text-muted-foreground" />
                         )}
                       </button>
+                      <ExerciseDemo exercise={e} variant="icon" />
+                      </div>
                     );
                   })}
                   {filtered.length === 0 && <p className="p-4 text-center text-sm text-muted-foreground">Nenhum exercício encontrado.</p>}
@@ -589,7 +592,11 @@ function WorkoutEditor() {
           return (
             <div key={it.id} className={`card-soft p-4 ${isCardio ? "border border-brand/40 bg-brand/5" : ""}`}>
               <div className="flex items-start gap-2">
-                <GripVertical className="mt-1 size-4 text-muted-foreground" />
+                {isCardio || !it.exercises ? (
+                  <GripVertical className="mt-1 size-4 text-muted-foreground" />
+                ) : (
+                  <ExerciseDemo exercise={it.exercises} />
+                )}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     {isCardio && (

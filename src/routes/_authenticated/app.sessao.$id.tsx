@@ -36,7 +36,8 @@ import {
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ArrowLeft, Check, Flag, Pencil, Trash2, X, Plus, Ban, Timer, Dumbbell, Activity, Heart, Flame, Ruler, FileUp, StickyNote, Sparkles, TrendingUp, TrendingDown, History as HistoryIcon, Minus as MinusIcon } from "lucide-react";
+import { ExerciseDemo } from "@/components/ExerciseDemo";
+import { ArrowLeft, Check, Flag, Pencil, Trash2, X, Plus, Ban, Timer, Activity, Heart, Flame, Ruler, FileUp, StickyNote, Sparkles, TrendingUp, TrendingDown, History as HistoryIcon, Minus as MinusIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { toastUndo, stripGenerated } from "@/lib/undo";
@@ -489,7 +490,7 @@ function SessionPage() {
     queryFn: async () => {
       const { data } = await supabase
         .from("exercises")
-        .select("id, name, muscle_group, equipment, image_url")
+        .select("id, name, muscle_group, equipment, image_url, instructions")
         .order("name");
       return data ?? [];
     },
@@ -767,7 +768,7 @@ function SessionPage() {
           return (
             <div key={it.id} className="card-soft p-4">
               <div className="flex items-start gap-3">
-                <ExerciseImage url={it.exercises.image_url} alt={it.exercises.name} />
+                <ExerciseDemo exercise={it.exercises} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
                     <h2 className="font-semibold leading-tight">{idx + 1}. {it.exercises.name}</h2>
@@ -881,7 +882,7 @@ function SessionPage() {
           return (
             <div key={exerciseId} className="card-soft border border-brand/30 p-4">
               <div className="flex items-start gap-3">
-                {!isSport && <ExerciseImage url={ex?.image_url} alt={name} />}
+                {!isSport && <ExerciseDemo exercise={{ ...ex, name }} />}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
                     <h2 className="font-semibold leading-tight">
@@ -944,39 +945,6 @@ function SessionPage() {
         })}
       </div>
     </div>
-  );
-}
-
-function ExerciseImage({ url, alt }: { url: string | null | undefined; alt: string }) {
-  const [frame, setFrame] = useState(0);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    if (!url || failed) return;
-    const t = setInterval(() => setFrame((f) => (f === 0 ? 1 : 0)), 900);
-    return () => clearInterval(t);
-  }, [url, failed]);
-  if (!url || failed) {
-    return (
-      <div className="grid size-20 shrink-0 place-items-center rounded-lg bg-secondary text-muted-foreground">
-        <Dumbbell className="size-6" />
-      </div>
-    );
-  }
-  const base = frame === 0 ? url : url.replace(/0\.jpg$/, "1.jpg");
-  // Cache-buster: mobile browsers/PWA installs may hold a stale 404 from
-  // when the bucket was private. Bump this token if bucket state changes again.
-  const src = `${base}${base.includes("?") ? "&" : "?"}v=2`;
-  return (
-    <img
-      src={src}
-      alt={`Demonstração: ${alt}`}
-      loading="lazy"
-      decoding="async"
-      width={80}
-      height={80}
-      onError={() => setFailed(true)}
-      className="size-20 shrink-0 rounded-lg bg-secondary object-cover"
-    />
   );
 }
 
