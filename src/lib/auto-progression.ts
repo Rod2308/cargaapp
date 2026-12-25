@@ -4,6 +4,7 @@
 // passando pela fila offline, para funcionar mesmo sem internet.
 
 import { supabase } from "@/integrations/supabase/client";
+import { splitWorkouts } from "@/lib/workout-archive";
 import {
   suggestAdjustment,
   hasChange,
@@ -58,12 +59,13 @@ export function markRanToday(userId: string) {
 
 /** Calcula (sem gravar) todos os ajustes pendentes do usuário. */
 export async function computeAutoProgression(userId: string): Promise<AutoAdjustment[]> {
-  const { data: workouts, error: wErr } = await supabase
+  const { data: allWorkouts, error: wErr } = await supabase
     .from("workouts")
-    .select("id, name, label")
+    .select("*")
     .eq("user_id", userId)
     .order("order_idx");
   if (wErr) throw wErr;
+  const workouts = splitWorkouts(allWorkouts ?? []).current;
   const workoutIds = (workouts ?? []).map((w) => w.id);
   if (workoutIds.length === 0) return [];
 

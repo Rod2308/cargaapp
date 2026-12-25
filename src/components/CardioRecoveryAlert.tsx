@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { splitWorkouts } from "@/lib/workout-archive";
 import { computeCardioFatigue, type CardioLoad } from "@/lib/progression";
 import { HeartPulse, Loader2, Check } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
@@ -53,13 +54,13 @@ export function CardioRecoveryAlert({ userId }: { userId: string }) {
       const restBump = isHigh ? 30 : 15;
       const loadFactor = isHigh ? 0.95 : 1;
 
-      // Fetch all workout_exercises for this user's workouts.
+      // Só treinos atuais: os antigos guardam as metas como estavam.
       const { data: workouts, error: wErr } = await supabase
         .from("workouts")
-        .select("id")
+        .select("*")
         .eq("user_id", userId);
       if (wErr) throw wErr;
-      const workoutIds = (workouts ?? []).map((w) => w.id);
+      const workoutIds = splitWorkouts(workouts ?? []).current.map((w) => w.id);
       if (workoutIds.length === 0) return { count: 0 };
 
       const { data: wex, error: eErr } = await supabase

@@ -137,6 +137,7 @@ function AlunoDetail() {
                 </span>
                 <Link to="/app/treinos/$id" params={{ id: w.id }} className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{w.name}</p>
+                  {w.archived_at && <p className="text-xs text-muted-foreground">Treino antigo</p>}
                   {w.created_by_trainer_id === user.id && (
                     <p className="text-xs text-accent">Enviado por você</p>
                   )}

@@ -1039,6 +1039,7 @@ export type Database = {
       }
       workouts: {
         Row: {
+          archived_at: string | null
           client_mutation_id: string | null
           created_at: string
           created_by_trainer_id: string | null
@@ -1051,6 +1052,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          archived_at?: string | null
           client_mutation_id?: string | null
           created_at?: string
           created_by_trainer_id?: string | null
@@ -1063,6 +1065,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          archived_at?: string | null
           client_mutation_id?: string | null
           created_at?: string
           created_by_trainer_id?: string | null

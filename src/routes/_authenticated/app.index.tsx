@@ -33,6 +33,7 @@ import { DailyCheckinCard } from "@/components/DailyCheckinCard";
 import { DailySuggestionCard } from "@/components/DailySuggestionCard";
 import { NextWorkoutCard } from "@/components/NextWorkoutCard";
 import { resolveNextWorkout, describeNextWorkout } from "@/lib/next-workout";
+import { splitWorkouts } from "@/lib/workout-archive";
 import { syncInvalidate, RECOVERY_SYNC_KEYS } from "@/lib/cross-tab-sync";
 import { flush } from "@/lib/offline-queue";
 import { syncStravaLatest } from "@/lib/strava.functions";
@@ -94,13 +95,16 @@ function Dashboard() {
     },
   });
 
-  const { data: workouts = [], isLoading: workoutsLoading } = useQuery({
+  const { data: allWorkouts = [], isLoading: workoutsLoading } = useQuery({
     queryKey: ["workouts", user.id],
     queryFn: async () => {
       const { data } = await supabase.from("workouts").select("*").eq("user_id", user.id).order("order_idx");
       return data ?? [];
     },
   });
+
+  // Treinos antigos (arquivados) ficam fora da rotação e das sugestões.
+  const workouts = useMemo(() => splitWorkouts(allWorkouts).current, [allWorkouts]);
 
   // Último treino do plano efetivamente concluído (independe de check-in diário).
   // Prefixo "recent-sessions" para ser invalidado junto com as demais telas.
@@ -680,8 +684,8 @@ function Dashboard() {
         {workouts.length === 0 ? (
           <EmptyState
             icon={Dumbbell}
-            title="Nenhum treino ainda"
-            message="Crie seu primeiro treino em Treinos para começar."
+            title={allWorkouts.length ? "Nenhum treino atual" : "Nenhum treino ainda"}
+            message={allWorkouts.length ? "Crie um treino novo ou reative um antigo em Treinos." : "Crie seu primeiro treino em Treinos para começar."}
           />
         ) : (
           <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 xl:grid-cols-4">

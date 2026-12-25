@@ -472,7 +472,7 @@ export async function getStudentDetailsAction(supabase: SB, userId: string, inpu
 
   const { data: workouts } = await supabase
     .from("workouts")
-    .select("id, label, name, notes, created_by_trainer_id, order_idx")
+    .select("*")
     .eq("user_id", data.student_id)
     .order("order_idx");
 

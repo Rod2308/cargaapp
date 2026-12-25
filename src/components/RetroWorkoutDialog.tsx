@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { splitWorkouts } from "@/lib/workout-archive";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { format, subDays } from "date-fns";
@@ -58,7 +59,7 @@ export function RetroWorkoutDialog({
   const [durationMin, setDurationMin] = useState<string>("60");
   const [confirmDup, setConfirmDup] = useState(false);
 
-  const { data: workouts = [] } = useQuery({
+  const { data: allWorkouts = [] } = useQuery({
     queryKey: ["workouts", userId],
     queryFn: async () => {
       const { data } = await supabase
@@ -69,6 +70,12 @@ export function RetroWorkoutDialog({
       return data ?? [];
     },
   });
+
+  // Atuais primeiro; antigos seguem disponíveis para registros passados.
+  const workouts = useMemo(() => {
+    const { current, old } = splitWorkouts(allWorkouts);
+    return [...current, ...old];
+  }, [allWorkouts]);
 
   // Reset when opening
   useEffect(() => {
@@ -257,7 +264,7 @@ export function RetroWorkoutDialog({
                   <SelectContent className="max-h-72">
                     {workouts.map((w: any) => (
                       <SelectItem key={w.id} value={w.id} className="text-xs sm:text-sm">
-                        {w.label} · {w.name}
+                        {w.label} · {w.name}{w.archived_at ? " (antigo)" : ""}
                       </SelectItem>
                     ))}
                   </SelectContent>
