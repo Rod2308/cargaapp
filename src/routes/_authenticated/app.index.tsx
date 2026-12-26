@@ -34,6 +34,7 @@ import { DailySuggestionCard } from "@/components/DailySuggestionCard";
 import { NextWorkoutCard } from "@/components/NextWorkoutCard";
 import { resolveNextWorkout, describeNextWorkout } from "@/lib/next-workout";
 import { splitWorkouts } from "@/lib/workout-archive";
+import { ultimaSessaoDaRotina } from "@/lib/rotina-sessao";
 import { syncInvalidate, RECOVERY_SYNC_KEYS } from "@/lib/cross-tab-sync";
 import { flush } from "@/lib/offline-queue";
 import { syncStravaLatest } from "@/lib/strava.functions";
@@ -113,12 +114,12 @@ function Dashboard() {
     queryFn: async () => {
       const { data } = await supabase
         .from("sessions")
-        .select("workout_id, started_at, ended_at")
+        .select("workout_id, started_at, ended_at, workouts(label)")
         .eq("user_id", user.id)
         .not("workout_id", "is", null)
         .order("started_at", { ascending: false })
-        .limit(1);
-      return data?.[0] ?? null;
+        .limit(20);
+      return ultimaSessaoDaRotina(data ?? []);
     },
   });
 
