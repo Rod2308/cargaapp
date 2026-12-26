@@ -38,6 +38,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ExerciseDemo } from "@/components/ExerciseDemo";
 import { LastTimeHint } from "@/components/LastTimeHint";
+import { CardioInstructions } from "@/components/CardioInstructions";
 import { lastSessionByExercise } from "@/lib/last-loads";
 import { applyOverrides, loadOverrides, saveOverrides, type SessionOverrides } from "@/lib/session-overrides";
 import { ArrowLeft, Check, Flag, Pencil, Trash2, X, Plus, Ban, Timer, Activity, Heart, Flame, Ruler, FileUp, StickyNote, Sparkles, TrendingUp, TrendingDown, Minus as MinusIcon } from "lucide-react";
@@ -1619,18 +1620,14 @@ function CardioExecutionCard({
 
   return (
     <div className={`card-soft p-4 border transition-all ${isCompleted ? "border-emerald-500/40 bg-emerald-500/5" : "border-brand/40 bg-brand/5"}`}>
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-start justify-between gap-3">
+        {item.exercises && <ExerciseDemo exercise={item.exercises} />}
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <span className="rounded-md bg-brand/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand">
-              Cardio / Esporte
-            </span>
-            <h2 className="font-semibold leading-tight">{index + 1}. {item.exercises?.name}</h2>
-          </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Meta: {item.target_reps || `${plannedMins} min`}
-            {item.notes ? ` · ${item.notes}` : ""}
-          </p>
+          <span className="inline-block rounded-md bg-brand/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground">
+            Cardio / Esporte
+          </span>
+          <h2 className="mt-1 font-semibold leading-tight">{index + 1}. {item.exercises?.name}</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">Meta: {item.target_reps || `${plannedMins} min`}</p>
         </div>
 
         <AlertDialog>
@@ -1643,7 +1640,7 @@ function CardioExecutionCard({
             <AlertDialogHeader>
               <AlertDialogTitle>Remover {item.exercises?.name}?</AlertDialogTitle>
               <AlertDialogDescription>
-                Esta atividade será removida do treino atual.
+                Ela sai só do treino de hoje e continua no seu plano.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -1653,6 +1650,8 @@ function CardioExecutionCard({
           </AlertDialogContent>
         </AlertDialog>
       </div>
+
+      {item.notes && !isCompleted && <CardioInstructions text={item.notes} />}
 
       {isCompleted ? (
         <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 space-y-2">

@@ -4,12 +4,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Route as AuthedRoute } from "./route";
 import { ExerciseDemo } from "@/components/ExerciseDemo";
+import { Textarea } from "@/components/ui/textarea";
 import { LastTimeHint } from "@/components/LastTimeHint";
 import { lastSessionByExercise } from "@/lib/last-loads";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
@@ -597,15 +597,15 @@ function WorkoutEditor() {
           return (
             <div key={it.id} className={`card-soft p-4 ${isCardio ? "border border-brand/40 bg-brand/5" : ""}`}>
               <div className="flex items-start gap-2">
-                {isCardio || !it.exercises ? (
+                {!it.exercises ? (
                   <GripVertical className="mt-1 size-4 text-muted-foreground" />
                 ) : (
                   <ExerciseDemo exercise={it.exercises} />
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
+                  <div className="space-y-1">
                     {isCardio && (
-                      <span className="rounded-md bg-brand/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand">
+                      <span className="inline-block rounded-md bg-brand/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground">
                         Cardio / Esporte
                       </span>
                     )}
@@ -613,7 +613,7 @@ function WorkoutEditor() {
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {isCardio ? "Atividade Aeróbica" : `${it.exercises?.muscle_group}${it.exercises?.equipment ? ` · ${it.exercises.equipment}` : ""}`}
-                    {it.notes ? ` · ${it.notes}` : ""}
+                    {it.notes && !isCardio ? ` · ${it.notes}` : ""}
                   </p>
                 </div>
                 <button
@@ -625,16 +625,17 @@ function WorkoutEditor() {
               </div>
 
               {isCardio ? (
-                <div className="mt-3 grid grid-cols-2 gap-2">
+                <div className="mt-3 space-y-3">
                   <FieldText
                     label="Duração planejada"
                     value={it.target_reps || "20 min"}
                     onSave={(v) => updateItem.mutate({ itemId: it.id, patch: { target_reps: v } })}
                   />
-                  <FieldText
-                    label="Notas / Distância"
+                  <FieldLongText
+                    label="Como fazer"
+                    placeholder="Inclinação, velocidade, tempo de cada etapa..."
                     value={it.notes || ""}
-                    onSave={(v) => updateItem.mutate({ itemId: it.id, patch: { notes: v } })}
+                    onSave={(v) => updateItem.mutate({ itemId: it.id, patch: { notes: v.trim() || null } })}
                   />
                 </div>
               ) : (
@@ -777,3 +778,20 @@ function SuggestionRow({
   );
 }
 
+function FieldLongText({ label, value, placeholder, onSave }: { label: string; value: string; placeholder?: string; onSave: (v: string) => void }) {
+  const [v, setV] = useState(value);
+  useEffect(() => setV(value), [value]);
+  return (
+    <label className="block">
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <Textarea
+        value={v}
+        placeholder={placeholder}
+        rows={Math.min(14, Math.max(3, Math.ceil(v.length / 38) + v.split("\n").length - 1))}
+        onChange={(e) => setV(e.target.value)}
+        onBlur={() => v !== value && onSave(v)}
+        className="mt-1 text-sm leading-relaxed"
+      />
+    </label>
+  );
+}
