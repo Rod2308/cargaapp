@@ -36,7 +36,9 @@ export const Route = createFileRoute("/api/public/hooks/dispatch-rest-pushes")({
               tag: "rest-timer",
               data: { type: "rest-finished", scheduleId: row.id, fireAt: Date.parse(row.fire_at), url: "/app" },
             });
-            const result = await sendToUser(row.user_id, payload, { TTL: 300, urgency: "high", topic: "resttimer" });
+            // Sem `topic`: a Apple só aceita base64 válido e recusava "resttimer"
+            // (BadWebPushTopic). A `tag` já substitui o aviso anterior na tela.
+            const result = await sendToUser(row.user_id, payload, { TTL: 300, urgency: "high" });
             sent += result.sent;
             // Falha passageira: devolve à fila para a próxima passada.
             if (result.sent === 0 && result.retryable > 0) {
