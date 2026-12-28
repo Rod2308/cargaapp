@@ -13,9 +13,6 @@ const REST_TAG = "rest-timer";
 // Evita notificação duplicada quando o push do servidor chega logo depois
 // (ou antes) do alarme local do próprio service worker.
 const DEDUPE_WINDOW_MS = 90 * 1000;
-// Push de descanso muito atrasado (servidor lento / device offline) é
-// descartado: avisar "descanso acabou" 10 minutos depois só atrapalha.
-const MAX_REST_PUSH_LATENESS_MS = 5 * 60 * 1000;
 // Alarme persistido também expira: se o worker só acordar muito depois,
 // não faz sentido avisar de um descanso antigo.
 const MAX_ALARM_LATENESS_MS = 10 * 60 * 1000;
@@ -100,15 +97,19 @@ self.addEventListener("activate", (event) => {
 
 // -------------------------------------------------------------- notificação
 
-async function showRestNotification(title, body) {
+async function showRestNotification(title, body, fromPush = false) {
   const now = Date.now();
-  if (now - lastRestShownAt < DEDUPE_WINDOW_MS) return;
   const persisted = Number(await idbGet(SHOWN_KEY)) || 0;
-  if (now - persisted < DEDUPE_WINDOW_MS) return;
-  // Se o aviso já está na tela (voltando do segundo plano no iPhone), não
-  // mostramos outro.
   const existing = await self.registration.getNotifications({ tag: REST_TAG });
-  if (existing.length > 0) return;
+  // No push, "já exibido" é só o aviso deste mesmo descanso ainda na tela: um
+  // aviso antigo ou um descanso cancelado há pouco não podem silenciar o novo.
+  const alreadyShown = fromPush
+    ? existing.some((n) => now - ((n.data && n.data.shownAt) || 0) < 30 * 1000)
+    : now - Math.max(lastRestShownAt, persisted) < DEDUPE_WINDOW_MS || existing.length > 0;
+  // Todo push PRECISA exibir algo: no iPhone, alguns pushes sem notificação
+  // fazem o sistema cancelar a inscrição do app. Nesse caso só atualizamos o
+  // aviso que já está na tela (mesma tag), sem tocar de novo.
+  if (alreadyShown && !fromPush) return;
   lastRestShownAt = now;
   await idbSet(SHOWN_KEY, now);
   await self.registration.showNotification(title || "Descanso acabou! 💪", {
@@ -116,11 +117,11 @@ async function showRestNotification(title, body) {
     icon: "/icon-192.png",
     badge: "/icon-192.png",
     tag: REST_TAG,
-    renotify: true,
+    renotify: !alreadyShown,
     requireInteraction: true,
-    silent: false,
-    vibrate: [180, 90, 180, 90, 300],
-    data: { url: "/", type: "rest-finished" },
+    silent: alreadyShown,
+    ...(alreadyShown ? {} : { vibrate: [180, 90, 180, 90, 300] }),
+    data: { url: "/app", type: "rest-finished", shownAt: now },
   });
 }
 
@@ -219,37 +220,17 @@ self.addEventListener("push", (event) => {
 
   const data = payload.data || {};
 
-  // Push de fim de descanso: passa pelo mesmo caminho com dedupe + descarte
-  // de avisos atrasados demais para serem úteis.
+  // Fim de descanso: o servidor envia no instante em que vence, então exibimos
+  // na hora. Sempre mostra algo (ver showRestNotification).
   if (data.type === "rest-finished" || payload.tag === REST_TAG) {
-    const fireAt = Number(data.fireAt) || 0;
-    if (fireAt && Date.now() - fireAt > MAX_REST_PUSH_LATENESS_MS) return;
-    const wait = fireAt ? fireAt - Date.now() : 0;
     event.waitUntil(
       (async () => {
-        // O servidor envia o push com até 90s de antecedência (o cron roda a
-        // cada minuto). Aqui seguramos o worker acordado até o instante exato
-        // do fim do descanso — é isso que faz o aviso chegar na hora certa
-        // mesmo com o celular bloqueado.
-        if (wait > 0) {
-          // Persistimos o alarme vindo do push: se o sistema encerrar o worker
-          // durante a espera (Doze/economia de bateria), qualquer evento que o
-          // acorde depois ainda exibe o aviso. Cobre também o caso em que esta
-          // aba nunca chegou a agendar o descanso (outro aparelho/aba morta).
-          await idbSet(ALARM_KEY, {
-            fireAt,
-            title: payload.title,
-            body: payload.body,
-          });
-          await new Promise((resolve) => setTimeout(resolve, Math.min(wait, 150000)));
-        }
         await clearAlarm();
-        await showRestNotification(payload.title, payload.body);
+        await showRestNotification(payload.title, payload.body, true);
       })(),
     );
     return;
   }
-
 
   const title = payload.title || "Carga";
   const url = data.url || payload.url || "/";
@@ -290,14 +271,16 @@ self.addEventListener("periodicsync", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = (event.notification.data && event.notification.data.url) || "/";
+  const data = event.notification.data || {};
+  const target = data.url || "/app";
   event.waitUntil(
     (async () => {
       const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       for (const client of all) {
         try {
           await client.focus();
-          if ("navigate" in client) await client.navigate(target);
+          // Fim de descanso: volta ao treino que já está aberto, sem trocar de tela.
+          if (data.type !== "rest-finished" && "navigate" in client) await client.navigate(target);
           return;
         } catch {}
       }

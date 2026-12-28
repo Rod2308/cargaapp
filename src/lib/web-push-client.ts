@@ -44,6 +44,14 @@ async function ensureRegistration(): Promise<ServiceWorkerRegistration> {
   return navigator.serviceWorker.register("/sw.js", { scope: "/" });
 }
 
+async function usesOtherServerKey(sub: PushSubscription): Promise<boolean> {
+  const current = sub.options?.applicationServerKey;
+  if (!current) return false;
+  const { publicKey } = await callServer<{ publicKey: string | null }>("push.vapid", getVapidPublicKey);
+  if (!publicKey) return false;
+  return arrayBufferToBase64(current) !== arrayBufferToBase64(urlBase64ToUint8Array(publicKey).buffer as ArrayBuffer);
+}
+
 /** Inscreve o navegador em Web Push e salva a assinatura no backend. */
 export async function subscribeToWebPush(): Promise<PushSubscription> {
   if (!isPushSupported()) throw new Error("Web Push não é suportado neste navegador.");
@@ -103,7 +111,12 @@ export async function ensureWebPushSubscribed(): Promise<void> {
   if (Notification.permission !== "granted") return;
   try {
     const reg = await ensureRegistration();
-    const existing = await reg.pushManager.getSubscription();
+    let existing = await reg.pushManager.getSubscription();
+    // Inscrição feita com outra chave do servidor é recusada para sempre: renova.
+    if (existing && (await usesOtherServerKey(existing))) {
+      await existing.unsubscribe();
+      existing = null;
+    }
     // Se já existe, apenas re-salva no backend (upsert) para garantir persistência.
     // Se não existe (ou foi limpa), cria uma nova.
     if (existing) {

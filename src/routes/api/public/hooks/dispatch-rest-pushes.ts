@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// Envia notificações Web Push cujas datas de disparo já passaram.
-// Chamado por pg_cron a cada minuto. Latência de até ~60s é esperada.
+// Avisa o fim do descanso. O pg_cron confere a cada 5 segundos, dentro do banco,
+// e só chama esta rota quando há algum descanso vencendo.
 export const Route = createFileRoute("/api/public/hooks/dispatch-rest-pushes")({
   server: {
     handlers: {
@@ -10,102 +10,47 @@ export const Route = createFileRoute("/api/public/hooks/dispatch-rest-pushes")({
         if (!isAuthorizedCronRequest(request)) return cronUnauthorized();
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const webpush = (await import("web-push")).default;
+        const { configureWebPush, sendToUser } = await import("@/lib/push-send.server");
+        if (!configureWebPush()) return Response.json({ error: "VAPID keys missing" }, { status: 500 });
 
-        const subject = process.env.VAPID_SUBJECT;
-        const publicKey = process.env.VAPID_PUBLIC_KEY;
-        const privateKey = process.env.VAPID_PRIVATE_KEY;
-        if (!subject || !publicKey || !privateKey) {
-          return new Response(JSON.stringify({ error: "VAPID keys missing" }), { status: 500 });
-        }
-        webpush.setVapidDetails(subject, publicKey, privateKey);
-
-        // Antecipação: o cron roda a cada minuto, então enviamos também os
-        // descansos que vencem nos próximos 90s. O service worker recebe o
-        // push, vê o `fireAt` no futuro e só exibe a notificação na hora
-        // exata — assim o aviso chega no horário certo com a tela bloqueada.
-        const lookaheadIso = new Date(Date.now() + 90 * 1000).toISOString();
+        const now = Date.now();
+        // Reserva os avisos antes de enviar: marcar e devolver numa só operação
+        // impede que duas passadas seguidas mandem o mesmo aviso.
         const { data: due, error } = await supabaseAdmin
           .from("rest_push_schedules")
-          .select("id, user_id, title, body, fire_at")
+          .update({ sent_at: new Date(now).toISOString() })
           .is("sent_at", null)
-          .lte("fire_at", lookaheadIso)
-          .limit(200);
+          .lte("fire_at", new Date(now + 3000).toISOString())
+          .gte("fire_at", new Date(now - 5 * 60 * 1000).toISOString())
+          .select("id, user_id, title, body, fire_at");
+        if (error) return Response.json({ error: error.message }, { status: 500 });
 
-        if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500 });
-
+        // Um único aviso por pessoa, mesmo que o descanso tenha sido agendado em dobro.
+        const byUser = new Map((due ?? []).map((row) => [row.user_id, row]));
         let sent = 0;
-        let failed = 0;
-        let deferred = 0;
-        // iOS (Safari/WebKit) encerra o service worker de imediato depois do
-        // push, então ele NÃO consegue segurar o aviso até a hora exata como
-        // Android/Chrome. Para esses aparelhos só enviamos quando o descanso
-        // já venceu — o worker exibe na mesma hora, sem atraso guardado.
-        const isAppleSubscription = (ua: string | null) =>
-          !!ua && /iPhone|iPad|iPod|Macintosh/i.test(ua) && !/Chrome|Android/i.test(ua);
-
-        for (const row of due ?? []) {
-          const fireAtMs = new Date(row.fire_at).getTime();
-          const isDue = fireAtMs <= Date.now() + 1000;
-          const { data: subs } = await supabaseAdmin
-            .from("push_subscriptions")
-            .select("id, endpoint, p256dh, auth, user_agent")
-            .eq("user_id", row.user_id);
-          const payload = JSON.stringify({
-            title: row.title,
-            body: row.body,
-            tag: "rest-timer",
-            data: {
-              type: "rest-finished",
-              scheduleId: row.id,
-              fireAt: fireAtMs,
-              url: "/",
-            },
-          });
-          let pendingApple = false;
-          for (const s of subs ?? []) {
-            if (!isDue && isAppleSubscription(s.user_agent)) {
-              // Ainda não venceu: espera a próxima passada do cron.
-              pendingApple = true;
-              deferred++;
-              continue;
+        await Promise.all(
+          [...byUser.values()].map(async (row) => {
+            const payload = JSON.stringify({
+              title: row.title,
+              body: row.body,
+              tag: "rest-timer",
+              data: { type: "rest-finished", scheduleId: row.id, fireAt: Date.parse(row.fire_at), url: "/app" },
+            });
+            const result = await sendToUser(row.user_id, payload, { TTL: 300, urgency: "high", topic: "resttimer" });
+            sent += result.sent;
+            // Falha passageira: devolve à fila para a próxima passada.
+            if (result.sent === 0 && result.retryable > 0) {
+              await supabaseAdmin.from("rest_push_schedules").update({ sent_at: null }).eq("id", row.id);
             }
-            try {
-              await webpush.sendNotification(
-                { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-                payload,
-                // TTL maior evita que o push seja descartado pelo servidor de
-                // push quando o aparelho está sem rede por alguns minutos;
-                // a urgência alta reduz o atraso em modo de economia/Doze.
-                { TTL: 300, urgency: "high", topic: "resttimer" },
-              );
-              sent++;
-            } catch (err: unknown) {
-              failed++;
-              const statusCode = (err as { statusCode?: number })?.statusCode;
-              if (statusCode === 404 || statusCode === 410) {
-                await supabaseAdmin.from("push_subscriptions").delete().eq("id", s.id);
-              }
-            }
-          }
-          // Só encerra o agendamento quando não restou nenhum aparelho Apple
-          // aguardando o horário exato — assim o iPhone não fica sem aviso.
-          if (!pendingApple) {
-            await supabaseAdmin
-              .from("rest_push_schedules")
-              .update({ sent_at: new Date().toISOString() })
-              .eq("id", row.id);
-          }
-        }
+          }),
+        );
 
-
-        // Limpa envios antigos (mais de 1 dia)
         await supabaseAdmin
           .from("rest_push_schedules")
           .delete()
-          .lt("fire_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+          .lt("fire_at", new Date(now - 24 * 60 * 60 * 1000).toISOString());
 
-        return Response.json({ processed: due?.length ?? 0, sent, failed, deferred });
+        return Response.json({ processed: due?.length ?? 0, sent });
       },
     },
   },

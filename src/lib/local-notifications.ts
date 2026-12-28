@@ -126,6 +126,9 @@ export async function scheduleRestFinishedNotification(
   // 3) Rede de segurança na própria página (caso não haja service worker).
   webTimeoutId = setTimeout(() => {
     webTimeoutId = null;
+    // Página que estava congelada (tela bloqueada) acorda atrasada: o servidor
+    // já avisou na hora certa, então não repetimos.
+    if (Date.now() - when.getTime() > 3000) return;
     void showWebRestNotification(body);
   }, ms);
 }
@@ -161,7 +164,7 @@ function stopHeartbeat(): void {
 /**
  * Em celulares a aba costuma ser congelada em segundo plano, o que atrasa o
  * setTimeout da página. Ao voltar ao primeiro plano conferimos se o descanso
- * já venceu e, se venceu há pouco, mostramos o aviso imediatamente.
+ * já venceu e encerramos o alarme local.
  */
 function bindForegroundRecovery(): void {
   if (foregroundBound || typeof document === "undefined") return;
@@ -172,10 +175,10 @@ function bindForegroundRecovery(): void {
     const alarm = pendingWebAlarm;
     if (!alarm) return;
     const late = Date.now() - alarm.fireAt;
-    if (late >= 0 && late < 10 * 60_000) {
+    if (late >= 0) {
+      // A pessoa já está com o app aberto e o cronômetro mostra o fim.
       pendingWebAlarm = null;
       stopHeartbeat();
-      void showWebRestNotification(alarm.body);
     }
   };
   document.addEventListener("visibilitychange", check);

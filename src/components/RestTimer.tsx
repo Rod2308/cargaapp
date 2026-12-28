@@ -28,6 +28,7 @@ import {
 import { scheduleRestPush, cancelRestPush } from "@/lib/rest-push.functions";
 import { ensureWebPushSubscribed } from "@/lib/web-push-client";
 import { needsIOSInstallForPush } from "@/lib/pwa-env";
+import { secondsLeft } from "@/lib/countdown";
 import { Link } from "@tanstack/react-router";
 
 // Agendamento do push no servidor. Se o app estiver offline (ou a chamada
@@ -170,6 +171,9 @@ export function RestTimer({
   const [iosNeedsInstall, setIosNeedsInstall] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const firedRef = useRef(false);
+  /** Horário real em que o descanso acaba; a contagem deriva dele. */
+  const deadlineRef = useRef(0);
+  const pausedOnceRef = useRef(false);
 
   const finishAndCancel = () => {
     void cancelRestNotification();
@@ -218,7 +222,9 @@ export function RestTimer({
     setPaused(initialPaused);
     setDone(false);
     firedRef.current = false;
+    pausedOnceRef.current = initialPaused;
     // Agenda notificação local nativa para tocar mesmo com app minimizado / tela bloqueada.
+    deadlineRef.current = Date.now() + seconds * 1000;
     if (!initialPaused) scheduleNativeAlert(seconds);
     return () => {
       void cancelRestNotification();
@@ -245,25 +251,28 @@ export function RestTimer({
 
   useEffect(() => {
     if (done || paused) return;
-    intervalRef.current = setInterval(() => {
-      setRemaining((r) => {
-        if (r <= 1) {
-          if (intervalRef.current) clearInterval(intervalRef.current);
-          if (!firedRef.current) {
-            firedRef.current = true;
-            if (prefs.sound) beep();
-            if (prefs.vibration) vibrate();
-          }
-          setDone(true);
-          return 0;
-        }
-        return r - 1;
-      });
-    }, 1000);
+    // Com a tela bloqueada o iPhone congela a página: contar "menos um por
+    // segundo" atrasava o relógio. Aqui sempre comparamos com o horário real.
+    const tick = () => {
+      const left = secondsLeft(deadlineRef.current);
+      setRemaining(left);
+      if (left > 0) return;
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      const lateMs = Date.now() - deadlineRef.current;
+      if (!firedRef.current && lateMs < 10_000) {
+        if (prefs.sound) beep();
+        if (prefs.vibration) vibrate();
+      }
+      firedRef.current = true;
+      setDone(true);
+    };
+    intervalRef.current = setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
+      document.removeEventListener("visibilitychange", tick);
     };
-  }, [paused, done, prefs.sound, prefs.vibration, prefs.notification, exerciseName]);
+  }, [paused, done, seconds, initialTotal, prefs.sound, prefs.vibration]);
 
   // Auto-fechar após 20s no estado "concluído"
   useEffect(() => {
@@ -283,9 +292,13 @@ export function RestTimer({
   useEffect(() => {
     if (done) return;
     if (paused) {
+      pausedOnceRef.current = true;
       void cancelRestNotification();
       cancelServerPush();
-    } else if (remaining > 0) {
+    } else if (remaining > 0 && pausedOnceRef.current) {
+      // Só ao retomar: o início do descanso já agenda o próprio aviso.
+      pausedOnceRef.current = false;
+      deadlineRef.current = Date.now() + remaining * 1000;
       scheduleNativeAlert(remaining);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -332,6 +345,7 @@ export function RestTimer({
               onClick={() => {
                 const nextRemaining = Math.min(total + 60, remaining + 30);
                 setRemaining(nextRemaining);
+                deadlineRef.current = Date.now() + nextRemaining * 1000;
                 setTotal((t) => Math.max(t + 30, nextRemaining));
                 if (!paused) scheduleNativeAlert(nextRemaining);
               }}
