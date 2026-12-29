@@ -37,7 +37,7 @@ describe("Carga → openGym", () => {
     const s = build();
     expect(s.routines[0]).toMatchObject({ id: "carga-p1", name: "H · Pernas" });
     expect(s.routines[0].ex[0]).toMatchObject({ id: "0739", sets: 3, reps: 12, repsMin: 10, weight: 140, restSec: 90 });
-    expect(s.routines[1].ex[0]).toMatchObject({ mode: "cardio", min: 35 });
+    expect(s.routines[1].ex[0]).toMatchObject({ mode: "cardio", min: 35, restOff: true });
   });
   it("leva o histórico com volume e recorde", () => {
     const s = build();

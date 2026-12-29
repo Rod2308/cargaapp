@@ -159,7 +159,8 @@ export function buildOpenGymState(input: {
         sets: i.target_sets,
         ...(cardio ? { mode: "cardio", min: Number(/\d+/.exec(i.target_reps)?.[0]) || 20 } : targetOf(i.target_reps)),
         ...(load && !cardio ? { weight: weight(Number(load)) } : {}),
-        ...(i.target_rest_seconds > 0 ? { restSec: i.target_rest_seconds } : {}),
+        // Cardio é um bloco só: sem cronômetro de descanso depois dele.
+        ...(cardio ? { restOff: true } : i.target_rest_seconds > 0 ? { restSec: i.target_rest_seconds } : {}),
         ...(i.group_key ? { sg: `${PREFIX}${p.id}-${i.group_key}` } : {}),
         ...(i.notes ? { note: i.notes.slice(0, 1500) } : {}),
       };
