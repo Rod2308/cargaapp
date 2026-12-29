@@ -223,6 +223,9 @@ export type InWorkout = {
   routineId: string | null;
   started_at: string;
   ended_at: string;
+  avg_hr: number | null;
+  max_hr: number | null;
+  /** Vazio quando o treino foi só cronometrado (o relógio não marca a série de cardio). */
   entries: Array<{ exId: string; sets: InSet[] }>;
 };
 export type InRoutine = {
@@ -301,14 +304,18 @@ export function readOpenGymBackup(doc: Obj): InBackup {
       .filter((e) => e.id != null)
       .map((e) => ({ exId: String(e.id), sets: list(e.sets).map((s) => setIn(s, kg)).filter((s): s is InSet => !!s) }))
       .filter((e) => e.sets.length);
-    if (!entries.length) continue;
+    const end = Math.max(num(w.end) ?? start, start);
+    const minutes = (end - start) / 60_000;
+    if (!entries.length && !(w.routineId != null && minutes >= 5 && minutes <= 360)) continue;
     workouts.push({
       id: String(w.id).slice(0, 200),
       name: str(w.name, 80),
       note: str(w.note, 1000),
       routineId: w.routineId != null ? String(w.routineId) : null,
       started_at: new Date(start).toISOString(),
-      ended_at: new Date(Math.max(num(w.end) ?? start, start)).toISOString(),
+      ended_at: new Date(end).toISOString(),
+      avg_hr: num(w.hr?.avg) ? Math.round(Number(w.hr.avg)) : null,
+      max_hr: num(w.hr?.max) ? Math.round(Number(w.hr.max)) : null,
       entries,
     });
   }

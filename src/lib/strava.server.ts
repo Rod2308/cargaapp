@@ -246,9 +246,9 @@ export async function upsertActivityForUser(userId: string, activityId: number |
     return "updated";
   }
 
-  // 2b) Musculação já trazida do openGym: anexa os dados do Strava (batimentos, calorias)
+  // 2b) Treino já trazido do openGym: anexa os dados do Strava (batimentos, calorias, distância)
   //     à mesma sessão, mesmo que os dois apps tenham começado em horários diferentes.
-  if (row.activity_type === "musculacao" || row.activity_type === "outros") {
+  {
     const { overlap } = await import("@/lib/opengym-format");
     const { data: og } = await supabaseAdmin
       .from("sessions")
@@ -260,8 +260,8 @@ export async function upsertActivityForUser(userId: string, activityId: number |
       .lte("started_at", row.ended_at);
     const twin = og?.find((s) => overlap(s, row) >= 0.5);
     if (twin) {
-      const { strava_activity_id, avg_hr, max_hr, calories } = row;
-      await supabaseAdmin.from("sessions").update({ strava_activity_id, avg_hr, max_hr, calories }).eq("id", twin.id);
+      const { strava_activity_id, avg_hr, max_hr, calories, distance_m } = row;
+      await supabaseAdmin.from("sessions").update({ strava_activity_id, avg_hr, max_hr, calories, distance_m }).eq("id", twin.id);
       return "updated";
     }
   }

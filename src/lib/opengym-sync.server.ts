@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { norm, openGymIdFor } from "@/lib/opengym-map";
 import {
-  CARGA_FILE, buildOpenGymState, fromCargaId, groupFor, nextLabel, overlap, readOpenGymBackup,
+  CARGA_FILE, buildOpenGymState, fromCargaId, groupFor, isCardioGroup, nextLabel, overlap, readOpenGymBackup,
   type CargaPlan, type CargaSession, type InBackup, type InRoutine, type InWorkout,
 } from "@/lib/opengym-format";
 
@@ -209,6 +209,7 @@ export async function importBackup(userId: string, backup: InBackup): Promise<Im
     for (const w of newWorkouts) {
       const known = w.id in imported;
       const sets = await saveWorkout(userId, w, known, routines, resolve);
+      if (sets == null && !w.entries.length) continue; // sem séries: pode ser completado lá depois
       imported[w.id] = sha(w);
       if (sets == null) continue;
       summary.sets += sets;
@@ -266,7 +267,7 @@ async function saveWorkout(
   let items: any[] = [];
   if (workout_id) {
     const plan = /^[0-9a-f-]{36}$/i.test(workout_id)
-      ? ok<any>(await db.from("workouts").select("id, workout_exercises(id, exercise_id)").eq("id", workout_id).eq("user_id", userId).maybeSingle())
+      ? ok<any>(await db.from("workouts").select("id, workout_exercises(id, exercise_id, exercises(muscle_group))").eq("id", workout_id).eq("user_id", userId).maybeSingle())
       : null;
     workout_id = plan?.id ?? null;
     items = plan?.workout_exercises ?? [];
@@ -280,6 +281,15 @@ async function saveWorkout(
     let n = rows.filter((r) => r.exercise_id === exercise_id).length;
     for (const s of e.sets) rows.push({ ...s, exercise_id, workout_exercise_id: item, set_number: ++n });
   }
+  const cardioPlan = items.length === 1 && isCardioGroup(items[0].exercises?.muscle_group ?? "");
+  if (!rows.length) {
+    // O relógio só cronometra o cardio: sem série marcada, vale o tempo total do treino.
+    if (!cardioPlan) return null;
+    rows.push({
+      reps: Math.round((Date.parse(w.ended_at) - start) / 60_000), weight_kg: null, rpe: null,
+      notes: "Tempo total marcado pelo relógio", exercise_id: items[0].exercise_id, workout_exercise_id: items[0].id, set_number: 1,
+    });
+  }
   const step = Math.max(1000, (Date.parse(w.ended_at) - start) / (rows.length + 1));
   rows.forEach((r, i) => (r.completed_at = new Date(start + step * (i + 1)).toISOString()));
 
@@ -289,7 +299,7 @@ async function saveWorkout(
   if (mine) {
     sessionId = mine.id;
     // Se o Strava também tem esse treino, os horários dele (com batimentos) ficam.
-    ok(await db.from("sessions").update({ ...origin, ...(mine.strava_activity_id ? {} : { started_at: w.started_at, ended_at: w.ended_at, notes: w.note }) }).eq("id", sessionId));
+    ok(await db.from("sessions").update({ ...origin, ...(mine.strava_activity_id ? {} : { started_at: w.started_at, ended_at: w.ended_at, notes: w.note, avg_hr: w.avg_hr, max_hr: w.max_hr }) }).eq("id", sessionId));
   } else {
     const near = ok<any[]>(await db.from("sessions")
       .select("id, started_at, ended_at, activity_type, source, strava_activity_id, session_sets(id)")
@@ -297,13 +307,14 @@ async function saveWorkout(
       .gte("started_at", new Date(start - 6 * 3600_000).toISOString()).lte("started_at", w.ended_at)) ?? [];
     const twins = near.filter((s) => overlap(s, w) >= 0.5);
     if (twins.some((s) => s.session_sets.length)) return null; // já registrado à mão no Carga
-    const strava = twins.find((s) => s.strava_activity_id && ["musculacao", "outros"].includes(s.activity_type));
+    const strava = twins.find((s) => s.strava_activity_id && ["musculacao", "outros", ...(cardioPlan ? ["caminhada", "corrida", "ciclismo"] : [])].includes(s.activity_type));
     if (strava) {
       sessionId = strava.id;
       ok(await db.from("sessions").update(origin).eq("id", sessionId));
     } else {
       const r = await db.from("sessions").insert({
         ...origin, user_id: userId, started_at: w.started_at, ended_at: w.ended_at,
+        avg_hr: w.avg_hr, max_hr: w.max_hr,
         title: workout_id ? null : w.name, notes: w.note, source: "opengym", import_source: "opengym",
       }).select("id").single();
       if (r.error?.code === "23505") return null; // outro envio chegou primeiro

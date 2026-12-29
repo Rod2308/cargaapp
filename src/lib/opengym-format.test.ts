@@ -78,9 +78,15 @@ describe("openGym → Carga", () => {
     expect(sets([{ w: 50, r: 10, done: true, type: "dropset", drops: [{ w: 30, r: 8 }] }])![0].notes).toBe("Drop: 30 kg × 8");
     expect(sets([{ min: 20, speed: 6, incline: 8, done: true }])![0]).toEqual({ reps: 20, weight_kg: null, rpe: null, notes: "Distância: 2 km · Velocidade: 6 km/h · Inclinação: 8%" });
   });
+  it("mantém o cardio só cronometrado pelo relógio, com batimentos", () => {
+    const w = { ...doc([]).workouts[0], entries: [], hr: { avg: 129.4, max: 139 } };
+    expect(readOpenGymBackup({ workouts: [w] }).workouts[0]).toMatchObject({ entries: [], avg_hr: 129, max_hr: 139, routineId: "carga-p1" });
+    expect(readOpenGymBackup({ workouts: [{ ...w, end: start + 60_000 }] }).workouts).toEqual([]);
+    expect(readOpenGymBackup({ workouts: [{ ...w, routineId: undefined }] }).workouts).toEqual([]);
+  });
   it("converte libras e descarta treino vazio ou quebrado", () => {
     expect(sets([{ w: 100, r: 5, done: true }], { unit: "lb" })![0].weight_kg).toBe(45.36);
-    expect(readOpenGymBackup({ workouts: [null, {}, { id: "x", entries: null }, ...doc([{ w: 1, r: 1, done: false }]).workouts] as any }).workouts).toEqual([]);
+    expect(readOpenGymBackup({ workouts: [null, {}, { id: "x", entries: null }, ...doc([{ w: 1, r: 1, done: false }], { routineId: null }).workouts] as any }).workouts).toEqual([]);
   });
 });
 

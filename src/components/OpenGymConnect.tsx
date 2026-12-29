@@ -133,8 +133,12 @@ export function OpenGymConnect({ userId }: { userId: string }) {
             Se ele perguntar, escolha <strong>Juntar os treinos</strong>.
           </li>
           <li>
-            Depois de treinar, abra o openGym no iPhone. Ele envia sozinho no máximo uma vez por dia; para enviar na hora, toque em{" "}
-            <strong>Fazer cópia agora</strong>.
+            Depois de treinar, abra <strong>Cópia WebDAV</strong> no openGym e toque em <strong>Fazer cópia agora</strong>: o treino entra
+            aqui na hora. Sozinho, ele só envia quando está aberto no iPhone e a última cópia tem mais de 20 horas.
+          </li>
+          <li>
+            Cardio pelo relógio: inicie a ficha, caminhe e finalize. O Carga registra o tempo total e os batimentos. Para guardar também
+            velocidade e inclinação, marque a série no iPhone.
           </li>
         </ol>
       )}
