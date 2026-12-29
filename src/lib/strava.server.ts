@@ -246,6 +246,26 @@ export async function upsertActivityForUser(userId: string, activityId: number |
     return "updated";
   }
 
+  // 2b) Musculação já trazida do openGym: anexa os dados do Strava (batimentos, calorias)
+  //     à mesma sessão, mesmo que os dois apps tenham começado em horários diferentes.
+  if (row.activity_type === "musculacao" || row.activity_type === "outros") {
+    const { overlap } = await import("@/lib/opengym-format");
+    const { data: og } = await supabaseAdmin
+      .from("sessions")
+      .select("id, started_at, ended_at")
+      .eq("user_id", userId)
+      .eq("source_platform", "opengym")
+      .is("strava_activity_id", null)
+      .gte("started_at", new Date(startedMs - 6 * 3600 * 1000).toISOString())
+      .lte("started_at", row.ended_at);
+    const twin = og?.find((s) => overlap(s, row) >= 0.5);
+    if (twin) {
+      const { strava_activity_id, avg_hr, max_hr, calories } = row;
+      await supabaseAdmin.from("sessions").update({ strava_activity_id, avg_hr, max_hr, calories }).eq("id", twin.id);
+      return "updated";
+    }
+  }
+
   // 3) Insere; se corrida com outra sincronização violar a unique
   //    (user_id, strava_activity_id), tratamos como já existente.
   const { error: insertErr } = await supabaseAdmin.from("sessions").insert(row);

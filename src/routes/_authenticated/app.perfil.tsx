@@ -17,6 +17,7 @@ import { syncInvalidate, RECOVERY_SYNC_KEYS } from "@/lib/cross-tab-sync";
 import { getMyTrainer, linkTrainerByCode, unlinkMyTrainer, linkStudentByCode } from "@/lib/trainer.functions";
 import { computeCyclePhase } from "@/lib/cycle";
 import { DataManagement } from "@/components/DataManagement";
+import { OpenGymConnect } from "@/components/OpenGymConnect";
 import { StravaConnect } from "@/components/StravaConnect";
 import { Skeleton } from "@/components/ui/skeleton";
 import { performLogout } from "@/lib/logout";
@@ -152,6 +153,8 @@ function PerfilPage() {
       </Link>
 
       <DataManagement userId={user.id} displayName={profile.display_name ?? null} />
+
+      <OpenGymConnect userId={user.id} />
 
       <StravaConnect />
 

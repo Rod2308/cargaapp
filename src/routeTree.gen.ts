@@ -9,86 +9,61 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TermosRouteImport } from './routes/termos'
-import { Route as StatusLoginRouteImport } from './routes/status-login'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as PrivacidadeRouteImport } from './routes/privacidade'
-import { Route as McpRouteImport } from './routes/mcp'
-import { Route as AuthBridgeRouteImport } from './routes/auth-bridge'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as GCodeRouteImport } from './routes/g.$code'
-import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
-import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthBridgeRouteImport } from './routes/auth-bridge'
+import { Route as McpRouteImport } from './routes/mcp'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as StatusLoginRouteImport } from './routes/status-login'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
-import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
-import { Route as ApiPublicVercelWebhookRouteImport } from './routes/api/public/vercel-webhook'
-import { Route as ApiPublicVapidRouteImport } from './routes/api/public/vapid'
-import { Route as ApiPublicBridgeRouteImport } from './routes/api/public/bridge'
-import { Route as AuthenticatedAppVolumeRouteImport } from './routes/_authenticated/app.volume'
-import { Route as AuthenticatedAppSonoRouteImport } from './routes/_authenticated/app.sono'
-import { Route as AuthenticatedAppProgressoRouteImport } from './routes/_authenticated/app.progresso'
-import { Route as AuthenticatedAppPerfilRouteImport } from './routes/_authenticated/app.perfil'
-import { Route as AuthenticatedAppNotificacoesRouteImport } from './routes/_authenticated/app.notificacoes'
-import { Route as AuthenticatedAppMensagensRouteImport } from './routes/_authenticated/app.mensagens'
-import { Route as AuthenticatedAppMedidasRouteImport } from './routes/_authenticated/app.medidas'
-import { Route as AuthenticatedAppMcpTesteRouteImport } from './routes/_authenticated/app.mcp-teste'
-import { Route as AuthenticatedAppInstalarRouteImport } from './routes/_authenticated/app.instalar'
-import { Route as AuthenticatedAppHistoricoRouteImport } from './routes/_authenticated/app.historico'
-import { Route as AuthenticatedAppGuiaRouteImport } from './routes/_authenticated/app.guia'
-import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
+import { Route as GCodeRouteImport } from './routes/g.$code'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
-import { Route as AuthenticatedAppTreinosIndexRouteImport } from './routes/_authenticated/app.treinos.index'
-import { Route as AuthenticatedAppGruposIndexRouteImport } from './routes/_authenticated/app.grupos.index'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
+import { Route as AuthenticatedAppGuiaRouteImport } from './routes/_authenticated/app.guia'
+import { Route as AuthenticatedAppHistoricoRouteImport } from './routes/_authenticated/app.historico'
+import { Route as AuthenticatedAppInstalarRouteImport } from './routes/_authenticated/app.instalar'
+import { Route as AuthenticatedAppMcpTesteRouteImport } from './routes/_authenticated/app.mcp-teste'
+import { Route as AuthenticatedAppMedidasRouteImport } from './routes/_authenticated/app.medidas'
+import { Route as AuthenticatedAppMensagensRouteImport } from './routes/_authenticated/app.mensagens'
+import { Route as AuthenticatedAppNotificacoesRouteImport } from './routes/_authenticated/app.notificacoes'
+import { Route as AuthenticatedAppPerfilRouteImport } from './routes/_authenticated/app.perfil'
+import { Route as AuthenticatedAppProgressoRouteImport } from './routes/_authenticated/app.progresso'
+import { Route as AuthenticatedAppSonoRouteImport } from './routes/_authenticated/app.sono'
+import { Route as AuthenticatedAppVolumeRouteImport } from './routes/_authenticated/app.volume'
+import { Route as ApiPublicBridgeRouteImport } from './routes/api/public/bridge'
+import { Route as ApiPublicVapidRouteImport } from './routes/api/public/vapid'
+import { Route as ApiPublicVercelWebhookRouteImport } from './routes/api/public/vercel-webhook'
 import { Route as AuthenticatedAppAlunosIndexRouteImport } from './routes/_authenticated/app.alunos.index'
-import { Route as ApiPublicStravaWebhookRouteImport } from './routes/api/public/strava/webhook'
-import { Route as ApiPublicStravaCallbackRouteImport } from './routes/api/public/strava/callback'
-import { Route as ApiPublicHooksStravaSyncRouteImport } from './routes/api/public/hooks/strava-sync'
-import { Route as ApiPublicHooksEnqueueRemindersRouteImport } from './routes/api/public/hooks/enqueue-reminders'
-import { Route as ApiPublicHooksDispatchRestPushesRouteImport } from './routes/api/public/hooks/dispatch-rest-pushes'
-import { Route as ApiPublicHooksDispatchPushOutboxRouteImport } from './routes/api/public/hooks/dispatch-push-outbox'
-import { Route as AuthenticatedAppTreinosIdRouteImport } from './routes/_authenticated/app.treinos.$id'
-import { Route as AuthenticatedAppSessaoIdRouteImport } from './routes/_authenticated/app.sessao.$id'
-import { Route as AuthenticatedAppGruposIdRouteImport } from './routes/_authenticated/app.grupos.$id'
 import { Route as AuthenticatedAppAlunosIdRouteImport } from './routes/_authenticated/app.alunos.$id'
-import { Route as AuthenticatedAppSessaoIdEditarRouteImport } from './routes/_authenticated/app.sessao.$id.editar'
+import { Route as AuthenticatedAppGruposIndexRouteImport } from './routes/_authenticated/app.grupos.index'
+import { Route as AuthenticatedAppGruposIdRouteImport } from './routes/_authenticated/app.grupos.$id'
+import { Route as AuthenticatedAppSessaoIdRouteImport } from './routes/_authenticated/app.sessao.$id'
+import { Route as AuthenticatedAppTreinosIndexRouteImport } from './routes/_authenticated/app.treinos.index'
+import { Route as AuthenticatedAppTreinosIdRouteImport } from './routes/_authenticated/app.treinos.$id'
+import { Route as ApiPublicHooksDispatchPushOutboxRouteImport } from './routes/api/public/hooks/dispatch-push-outbox'
+import { Route as ApiPublicHooksDispatchRestPushesRouteImport } from './routes/api/public/hooks/dispatch-rest-pushes'
+import { Route as ApiPublicHooksEnqueueRemindersRouteImport } from './routes/api/public/hooks/enqueue-reminders'
+import { Route as ApiPublicHooksStravaSyncRouteImport } from './routes/api/public/hooks/strava-sync'
+import { Route as ApiPublicOpengymSplatRouteImport } from './routes/api/public/opengym.$'
+import { Route as ApiPublicStravaCallbackRouteImport } from './routes/api/public/strava/callback'
+import { Route as ApiPublicStravaWebhookRouteImport } from './routes/api/public/strava/webhook'
 import { Route as AuthenticatedAppGruposIdClassificacaoRouteImport } from './routes/_authenticated/app.grupos.$id.classificacao'
+import { Route as AuthenticatedAppSessaoIdEditarRouteImport } from './routes/_authenticated/app.sessao.$id.editar'
 
-const TermosRoute = TermosRouteImport.update({
-  id: '/termos',
-  path: '/termos',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StatusLoginRoute = StatusLoginRouteImport.update({
-  id: '/status-login',
-  path: '/status-login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacidadeRoute = PrivacidadeRouteImport.update({
-  id: '/privacidade',
-  path: '/privacidade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const McpRoute = McpRouteImport.update({
-  id: '/mcp',
-  path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthBridgeRoute = AuthBridgeRouteImport.update({
-  id: '/auth-bridge',
-  path: '/auth-bridge',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -96,35 +71,72 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const AuthBridgeRoute = AuthBridgeRouteImport.update({
+  id: '/auth-bridge',
+  path: '/auth-bridge',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GCodeRoute = GCodeRouteImport.update({
-  id: '/g/$code',
-  path: '/g/$code',
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
-  id: '/app',
-  path: '/app',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusLoginRoute = StatusLoginRouteImport.update({
+  id: '/status-login',
+  path: '/status-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const Char91DotwellKnownChar93OauthProtectedResourceRoute =
   Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
     id: '/.well-known/oauth-protected-resource',
     path: '/.well-known/oauth-protected-resource',
     getParentRoute: () => rootRouteImport,
   } as any)
-const Char91DotmcpChar93ListToolsRoute =
-  Char91DotmcpChar93ListToolsRouteImport.update({
-    id: '/.mcp/list-tools',
-    path: '/.mcp/list-tools',
+const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const GCodeRoute = GCodeRouteImport.update({
+  id: '/g/$code',
+  path: '/g/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
     getParentRoute: () => rootRouteImport,
   } as any)
 const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
@@ -132,63 +144,15 @@ const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
-const ApiPublicVercelWebhookRoute = ApiPublicVercelWebhookRouteImport.update({
-  id: '/api/public/vercel-webhook',
-  path: '/api/public/vercel-webhook',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicVapidRoute = ApiPublicVapidRouteImport.update({
-  id: '/api/public/vapid',
-  path: '/api/public/vapid',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicBridgeRoute = ApiPublicBridgeRouteImport.update({
-  id: '/api/public/bridge',
-  path: '/api/public/bridge',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedAppVolumeRoute = AuthenticatedAppVolumeRouteImport.update({
-  id: '/volume',
-  path: '/volume',
+const AuthenticatedAppGuiaRoute = AuthenticatedAppGuiaRouteImport.update({
+  id: '/guia',
+  path: '/guia',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
-const AuthenticatedAppSonoRoute = AuthenticatedAppSonoRouteImport.update({
-  id: '/sono',
-  path: '/sono',
-  getParentRoute: () => AuthenticatedAppRoute,
-} as any)
-const AuthenticatedAppProgressoRoute =
-  AuthenticatedAppProgressoRouteImport.update({
-    id: '/progresso',
-    path: '/progresso',
-    getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
-const AuthenticatedAppPerfilRoute = AuthenticatedAppPerfilRouteImport.update({
-  id: '/perfil',
-  path: '/perfil',
-  getParentRoute: () => AuthenticatedAppRoute,
-} as any)
-const AuthenticatedAppNotificacoesRoute =
-  AuthenticatedAppNotificacoesRouteImport.update({
-    id: '/notificacoes',
-    path: '/notificacoes',
-    getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
-const AuthenticatedAppMensagensRoute =
-  AuthenticatedAppMensagensRouteImport.update({
-    id: '/mensagens',
-    path: '/mensagens',
-    getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
-const AuthenticatedAppMedidasRoute = AuthenticatedAppMedidasRouteImport.update({
-  id: '/medidas',
-  path: '/medidas',
-  getParentRoute: () => AuthenticatedAppRoute,
-} as any)
-const AuthenticatedAppMcpTesteRoute =
-  AuthenticatedAppMcpTesteRouteImport.update({
-    id: '/mcp-teste',
-    path: '/mcp-teste',
+const AuthenticatedAppHistoricoRoute =
+  AuthenticatedAppHistoricoRouteImport.update({
+    id: '/historico',
+    path: '/historico',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppInstalarRoute =
@@ -197,96 +161,69 @@ const AuthenticatedAppInstalarRoute =
     path: '/instalar',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
-const AuthenticatedAppHistoricoRoute =
-  AuthenticatedAppHistoricoRouteImport.update({
-    id: '/historico',
-    path: '/historico',
+const AuthenticatedAppMcpTesteRoute =
+  AuthenticatedAppMcpTesteRouteImport.update({
+    id: '/mcp-teste',
+    path: '/mcp-teste',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
-const AuthenticatedAppGuiaRoute = AuthenticatedAppGuiaRouteImport.update({
-  id: '/guia',
-  path: '/guia',
+const AuthenticatedAppMedidasRoute = AuthenticatedAppMedidasRouteImport.update({
+  id: '/medidas',
+  path: '/medidas',
   getParentRoute: () => AuthenticatedAppRoute,
 } as any)
-const Char91DotmcpChar93InvokeToolToolRoute =
-  Char91DotmcpChar93InvokeToolToolRouteImport.update({
-    id: '/.mcp/invoke-tool/$tool',
-    path: '/.mcp/invoke-tool/$tool',
-    getParentRoute: () => rootRouteImport,
+const AuthenticatedAppMensagensRoute =
+  AuthenticatedAppMensagensRouteImport.update({
+    id: '/mensagens',
+    path: '/mensagens',
+    getParentRoute: () => AuthenticatedAppRoute,
   } as any)
-const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
-  id: '/.lovable/oauth/consent',
-  path: '/.lovable/oauth/consent',
+const AuthenticatedAppNotificacoesRoute =
+  AuthenticatedAppNotificacoesRouteImport.update({
+    id: '/notificacoes',
+    path: '/notificacoes',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppPerfilRoute = AuthenticatedAppPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppProgressoRoute =
+  AuthenticatedAppProgressoRouteImport.update({
+    id: '/progresso',
+    path: '/progresso',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppSonoRoute = AuthenticatedAppSonoRouteImport.update({
+  id: '/sono',
+  path: '/sono',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppVolumeRoute = AuthenticatedAppVolumeRouteImport.update({
+  id: '/volume',
+  path: '/volume',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const ApiPublicBridgeRoute = ApiPublicBridgeRouteImport.update({
+  id: '/api/public/bridge',
+  path: '/api/public/bridge',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAppTreinosIndexRoute =
-  AuthenticatedAppTreinosIndexRouteImport.update({
-    id: '/treinos/',
-    path: '/treinos/',
-    getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
-const AuthenticatedAppGruposIndexRoute =
-  AuthenticatedAppGruposIndexRouteImport.update({
-    id: '/grupos/',
-    path: '/grupos/',
-    getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
+const ApiPublicVapidRoute = ApiPublicVapidRouteImport.update({
+  id: '/api/public/vapid',
+  path: '/api/public/vapid',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVercelWebhookRoute = ApiPublicVercelWebhookRouteImport.update({
+  id: '/api/public/vercel-webhook',
+  path: '/api/public/vercel-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAppAlunosIndexRoute =
   AuthenticatedAppAlunosIndexRouteImport.update({
     id: '/alunos/',
     path: '/alunos/',
-    getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
-const ApiPublicStravaWebhookRoute = ApiPublicStravaWebhookRouteImport.update({
-  id: '/api/public/strava/webhook',
-  path: '/api/public/strava/webhook',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicStravaCallbackRoute = ApiPublicStravaCallbackRouteImport.update({
-  id: '/api/public/strava/callback',
-  path: '/api/public/strava/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicHooksStravaSyncRoute =
-  ApiPublicHooksStravaSyncRouteImport.update({
-    id: '/api/public/hooks/strava-sync',
-    path: '/api/public/hooks/strava-sync',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksEnqueueRemindersRoute =
-  ApiPublicHooksEnqueueRemindersRouteImport.update({
-    id: '/api/public/hooks/enqueue-reminders',
-    path: '/api/public/hooks/enqueue-reminders',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksDispatchRestPushesRoute =
-  ApiPublicHooksDispatchRestPushesRouteImport.update({
-    id: '/api/public/hooks/dispatch-rest-pushes',
-    path: '/api/public/hooks/dispatch-rest-pushes',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksDispatchPushOutboxRoute =
-  ApiPublicHooksDispatchPushOutboxRouteImport.update({
-    id: '/api/public/hooks/dispatch-push-outbox',
-    path: '/api/public/hooks/dispatch-push-outbox',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const AuthenticatedAppTreinosIdRoute =
-  AuthenticatedAppTreinosIdRouteImport.update({
-    id: '/treinos/$id',
-    path: '/treinos/$id',
-    getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
-const AuthenticatedAppSessaoIdRoute =
-  AuthenticatedAppSessaoIdRouteImport.update({
-    id: '/sessao/$id',
-    path: '/sessao/$id',
-    getParentRoute: () => AuthenticatedAppRoute,
-  } as any)
-const AuthenticatedAppGruposIdRoute =
-  AuthenticatedAppGruposIdRouteImport.update({
-    id: '/grupos/$id',
-    path: '/grupos/$id',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppAlunosIdRoute =
@@ -295,17 +232,86 @@ const AuthenticatedAppAlunosIdRoute =
     path: '/alunos/$id',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
-const AuthenticatedAppSessaoIdEditarRoute =
-  AuthenticatedAppSessaoIdEditarRouteImport.update({
-    id: '/editar',
-    path: '/editar',
-    getParentRoute: () => AuthenticatedAppSessaoIdRoute,
+const AuthenticatedAppGruposIndexRoute =
+  AuthenticatedAppGruposIndexRouteImport.update({
+    id: '/grupos/',
+    path: '/grupos/',
+    getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppGruposIdRoute =
+  AuthenticatedAppGruposIdRouteImport.update({
+    id: '/grupos/$id',
+    path: '/grupos/$id',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppSessaoIdRoute =
+  AuthenticatedAppSessaoIdRouteImport.update({
+    id: '/sessao/$id',
+    path: '/sessao/$id',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppTreinosIndexRoute =
+  AuthenticatedAppTreinosIndexRouteImport.update({
+    id: '/treinos/',
+    path: '/treinos/',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppTreinosIdRoute =
+  AuthenticatedAppTreinosIdRouteImport.update({
+    id: '/treinos/$id',
+    path: '/treinos/$id',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const ApiPublicHooksDispatchPushOutboxRoute =
+  ApiPublicHooksDispatchPushOutboxRouteImport.update({
+    id: '/api/public/hooks/dispatch-push-outbox',
+    path: '/api/public/hooks/dispatch-push-outbox',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksDispatchRestPushesRoute =
+  ApiPublicHooksDispatchRestPushesRouteImport.update({
+    id: '/api/public/hooks/dispatch-rest-pushes',
+    path: '/api/public/hooks/dispatch-rest-pushes',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksEnqueueRemindersRoute =
+  ApiPublicHooksEnqueueRemindersRouteImport.update({
+    id: '/api/public/hooks/enqueue-reminders',
+    path: '/api/public/hooks/enqueue-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksStravaSyncRoute =
+  ApiPublicHooksStravaSyncRouteImport.update({
+    id: '/api/public/hooks/strava-sync',
+    path: '/api/public/hooks/strava-sync',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicOpengymSplatRoute = ApiPublicOpengymSplatRouteImport.update({
+  id: '/api/public/opengym/$',
+  path: '/api/public/opengym/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStravaCallbackRoute = ApiPublicStravaCallbackRouteImport.update({
+  id: '/api/public/strava/callback',
+  path: '/api/public/strava/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicStravaWebhookRoute = ApiPublicStravaWebhookRouteImport.update({
+  id: '/api/public/strava/webhook',
+  path: '/api/public/strava/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAppGruposIdClassificacaoRoute =
   AuthenticatedAppGruposIdClassificacaoRouteImport.update({
     id: '/classificacao',
     path: '/classificacao',
     getParentRoute: () => AuthenticatedAppGruposIdRoute,
+  } as any)
+const AuthenticatedAppSessaoIdEditarRoute =
+  AuthenticatedAppSessaoIdEditarRouteImport.update({
+    id: '/editar',
+    path: '/editar',
+    getParentRoute: () => AuthenticatedAppSessaoIdRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -347,6 +353,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/dispatch-rest-pushes': typeof ApiPublicHooksDispatchRestPushesRoute
   '/api/public/hooks/enqueue-reminders': typeof ApiPublicHooksEnqueueRemindersRoute
   '/api/public/hooks/strava-sync': typeof ApiPublicHooksStravaSyncRoute
+  '/api/public/opengym/$': typeof ApiPublicOpengymSplatRoute
   '/api/public/strava/callback': typeof ApiPublicStravaCallbackRoute
   '/api/public/strava/webhook': typeof ApiPublicStravaWebhookRoute
   '/app/alunos/': typeof AuthenticatedAppAlunosIndexRoute
@@ -393,6 +400,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/dispatch-rest-pushes': typeof ApiPublicHooksDispatchRestPushesRoute
   '/api/public/hooks/enqueue-reminders': typeof ApiPublicHooksEnqueueRemindersRoute
   '/api/public/hooks/strava-sync': typeof ApiPublicHooksStravaSyncRoute
+  '/api/public/opengym/$': typeof ApiPublicOpengymSplatRoute
   '/api/public/strava/callback': typeof ApiPublicStravaCallbackRoute
   '/api/public/strava/webhook': typeof ApiPublicStravaWebhookRoute
   '/app/alunos': typeof AuthenticatedAppAlunosIndexRoute
@@ -442,6 +450,7 @@ export interface FileRoutesById {
   '/api/public/hooks/dispatch-rest-pushes': typeof ApiPublicHooksDispatchRestPushesRoute
   '/api/public/hooks/enqueue-reminders': typeof ApiPublicHooksEnqueueRemindersRoute
   '/api/public/hooks/strava-sync': typeof ApiPublicHooksStravaSyncRoute
+  '/api/public/opengym/$': typeof ApiPublicOpengymSplatRoute
   '/api/public/strava/callback': typeof ApiPublicStravaCallbackRoute
   '/api/public/strava/webhook': typeof ApiPublicStravaWebhookRoute
   '/_authenticated/app/alunos/': typeof AuthenticatedAppAlunosIndexRoute
@@ -491,6 +500,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/dispatch-rest-pushes'
     | '/api/public/hooks/enqueue-reminders'
     | '/api/public/hooks/strava-sync'
+    | '/api/public/opengym/$'
     | '/api/public/strava/callback'
     | '/api/public/strava/webhook'
     | '/app/alunos/'
@@ -537,6 +547,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/dispatch-rest-pushes'
     | '/api/public/hooks/enqueue-reminders'
     | '/api/public/hooks/strava-sync'
+    | '/api/public/opengym/$'
     | '/api/public/strava/callback'
     | '/api/public/strava/webhook'
     | '/app/alunos'
@@ -585,6 +596,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/dispatch-rest-pushes'
     | '/api/public/hooks/enqueue-reminders'
     | '/api/public/hooks/strava-sync'
+    | '/api/public/opengym/$'
     | '/api/public/strava/callback'
     | '/api/public/strava/webhook'
     | '/_authenticated/app/alunos/'
@@ -617,66 +629,18 @@ export interface RootRouteChildren {
   ApiPublicHooksDispatchRestPushesRoute: typeof ApiPublicHooksDispatchRestPushesRoute
   ApiPublicHooksEnqueueRemindersRoute: typeof ApiPublicHooksEnqueueRemindersRoute
   ApiPublicHooksStravaSyncRoute: typeof ApiPublicHooksStravaSyncRoute
+  ApiPublicOpengymSplatRoute: typeof ApiPublicOpengymSplatRoute
   ApiPublicStravaCallbackRoute: typeof ApiPublicStravaCallbackRoute
   ApiPublicStravaWebhookRoute: typeof ApiPublicStravaWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/termos': {
-      id: '/termos'
-      path: '/termos'
-      fullPath: '/termos'
-      preLoaderRoute: typeof TermosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/status-login': {
-      id: '/status-login'
-      path: '/status-login'
-      fullPath: '/status-login'
-      preLoaderRoute: typeof StatusLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacidade': {
-      id: '/privacidade'
-      path: '/privacidade'
-      fullPath: '/privacidade'
-      preLoaderRoute: typeof PrivacidadeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mcp': {
-      id: '/mcp'
-      path: '/mcp'
-      fullPath: '/mcp'
-      preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth-bridge': {
-      id: '/auth-bridge'
-      path: '/auth-bridge'
-      fullPath: '/auth-bridge'
-      preLoaderRoute: typeof AuthBridgeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -686,32 +650,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/g/$code': {
-      id: '/g/$code'
-      path: '/g/$code'
-      fullPath: '/g/$code'
-      preLoaderRoute: typeof GCodeRouteImport
+    '/auth-bridge': {
+      id: '/auth-bridge'
+      path: '/auth-bridge'
+      fullPath: '/auth-bridge'
+      preLoaderRoute: typeof AuthBridgeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/app': {
-      id: '/_authenticated/app'
-      path: '/app'
-      fullPath: '/app'
-      preLoaderRoute: typeof AuthenticatedAppRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/.well-known/oauth-protected-resource': {
-      id: '/.well-known/oauth-protected-resource'
-      path: '/.well-known/oauth-protected-resource'
-      fullPath: '/.well-known/oauth-protected-resource'
-      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/status-login': {
+      id: '/status-login'
+      path: '/status-login'
+      fullPath: '/status-login'
+      preLoaderRoute: typeof StatusLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.mcp/list-tools': {
@@ -721,116 +713,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/app/': {
-      id: '/_authenticated/app/'
-      path: '/'
-      fullPath: '/app/'
-      preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/api/public/vercel-webhook': {
-      id: '/api/public/vercel-webhook'
-      path: '/api/public/vercel-webhook'
-      fullPath: '/api/public/vercel-webhook'
-      preLoaderRoute: typeof ApiPublicVercelWebhookRouteImport
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/vapid': {
-      id: '/api/public/vapid'
-      path: '/api/public/vapid'
-      fullPath: '/api/public/vapid'
-      preLoaderRoute: typeof ApiPublicVapidRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/app': {
+      id: '/_authenticated/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AuthenticatedAppRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/bridge': {
-      id: '/api/public/bridge'
-      path: '/api/public/bridge'
-      fullPath: '/api/public/bridge'
-      preLoaderRoute: typeof ApiPublicBridgeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/app/volume': {
-      id: '/_authenticated/app/volume'
-      path: '/volume'
-      fullPath: '/app/volume'
-      preLoaderRoute: typeof AuthenticatedAppVolumeRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/sono': {
-      id: '/_authenticated/app/sono'
-      path: '/sono'
-      fullPath: '/app/sono'
-      preLoaderRoute: typeof AuthenticatedAppSonoRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/progresso': {
-      id: '/_authenticated/app/progresso'
-      path: '/progresso'
-      fullPath: '/app/progresso'
-      preLoaderRoute: typeof AuthenticatedAppProgressoRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/perfil': {
-      id: '/_authenticated/app/perfil'
-      path: '/perfil'
-      fullPath: '/app/perfil'
-      preLoaderRoute: typeof AuthenticatedAppPerfilRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/notificacoes': {
-      id: '/_authenticated/app/notificacoes'
-      path: '/notificacoes'
-      fullPath: '/app/notificacoes'
-      preLoaderRoute: typeof AuthenticatedAppNotificacoesRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/mensagens': {
-      id: '/_authenticated/app/mensagens'
-      path: '/mensagens'
-      fullPath: '/app/mensagens'
-      preLoaderRoute: typeof AuthenticatedAppMensagensRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/medidas': {
-      id: '/_authenticated/app/medidas'
-      path: '/medidas'
-      fullPath: '/app/medidas'
-      preLoaderRoute: typeof AuthenticatedAppMedidasRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/mcp-teste': {
-      id: '/_authenticated/app/mcp-teste'
-      path: '/mcp-teste'
-      fullPath: '/app/mcp-teste'
-      preLoaderRoute: typeof AuthenticatedAppMcpTesteRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/instalar': {
-      id: '/_authenticated/app/instalar'
-      path: '/instalar'
-      fullPath: '/app/instalar'
-      preLoaderRoute: typeof AuthenticatedAppInstalarRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/historico': {
-      id: '/_authenticated/app/historico'
-      path: '/historico'
-      fullPath: '/app/historico'
-      preLoaderRoute: typeof AuthenticatedAppHistoricoRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/guia': {
-      id: '/_authenticated/app/guia'
-      path: '/guia'
-      fullPath: '/app/guia'
-      preLoaderRoute: typeof AuthenticatedAppGuiaRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/.mcp/invoke-tool/$tool': {
-      id: '/.mcp/invoke-tool/$tool'
-      path: '/.mcp/invoke-tool/$tool'
-      fullPath: '/.mcp/invoke-tool/$tool'
-      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+    '/g/$code': {
+      id: '/g/$code'
+      path: '/g/$code'
+      fullPath: '/g/$code'
+      preLoaderRoute: typeof GCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/.lovable/oauth/consent': {
@@ -840,88 +741,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/app/treinos/': {
-      id: '/_authenticated/app/treinos/'
-      path: '/treinos'
-      fullPath: '/app/treinos/'
-      preLoaderRoute: typeof AuthenticatedAppTreinosIndexRouteImport
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/app/': {
+      id: '/_authenticated/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
-    '/_authenticated/app/grupos/': {
-      id: '/_authenticated/app/grupos/'
-      path: '/grupos'
-      fullPath: '/app/grupos/'
-      preLoaderRoute: typeof AuthenticatedAppGruposIndexRouteImport
+    '/_authenticated/app/guia': {
+      id: '/_authenticated/app/guia'
+      path: '/guia'
+      fullPath: '/app/guia'
+      preLoaderRoute: typeof AuthenticatedAppGuiaRouteImport
       parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/historico': {
+      id: '/_authenticated/app/historico'
+      path: '/historico'
+      fullPath: '/app/historico'
+      preLoaderRoute: typeof AuthenticatedAppHistoricoRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/instalar': {
+      id: '/_authenticated/app/instalar'
+      path: '/instalar'
+      fullPath: '/app/instalar'
+      preLoaderRoute: typeof AuthenticatedAppInstalarRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/mcp-teste': {
+      id: '/_authenticated/app/mcp-teste'
+      path: '/mcp-teste'
+      fullPath: '/app/mcp-teste'
+      preLoaderRoute: typeof AuthenticatedAppMcpTesteRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/medidas': {
+      id: '/_authenticated/app/medidas'
+      path: '/medidas'
+      fullPath: '/app/medidas'
+      preLoaderRoute: typeof AuthenticatedAppMedidasRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/mensagens': {
+      id: '/_authenticated/app/mensagens'
+      path: '/mensagens'
+      fullPath: '/app/mensagens'
+      preLoaderRoute: typeof AuthenticatedAppMensagensRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/notificacoes': {
+      id: '/_authenticated/app/notificacoes'
+      path: '/notificacoes'
+      fullPath: '/app/notificacoes'
+      preLoaderRoute: typeof AuthenticatedAppNotificacoesRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/perfil': {
+      id: '/_authenticated/app/perfil'
+      path: '/perfil'
+      fullPath: '/app/perfil'
+      preLoaderRoute: typeof AuthenticatedAppPerfilRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/progresso': {
+      id: '/_authenticated/app/progresso'
+      path: '/progresso'
+      fullPath: '/app/progresso'
+      preLoaderRoute: typeof AuthenticatedAppProgressoRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/sono': {
+      id: '/_authenticated/app/sono'
+      path: '/sono'
+      fullPath: '/app/sono'
+      preLoaderRoute: typeof AuthenticatedAppSonoRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/volume': {
+      id: '/_authenticated/app/volume'
+      path: '/volume'
+      fullPath: '/app/volume'
+      preLoaderRoute: typeof AuthenticatedAppVolumeRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/api/public/bridge': {
+      id: '/api/public/bridge'
+      path: '/api/public/bridge'
+      fullPath: '/api/public/bridge'
+      preLoaderRoute: typeof ApiPublicBridgeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vapid': {
+      id: '/api/public/vapid'
+      path: '/api/public/vapid'
+      fullPath: '/api/public/vapid'
+      preLoaderRoute: typeof ApiPublicVapidRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vercel-webhook': {
+      id: '/api/public/vercel-webhook'
+      path: '/api/public/vercel-webhook'
+      fullPath: '/api/public/vercel-webhook'
+      preLoaderRoute: typeof ApiPublicVercelWebhookRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/app/alunos/': {
       id: '/_authenticated/app/alunos/'
       path: '/alunos'
       fullPath: '/app/alunos/'
       preLoaderRoute: typeof AuthenticatedAppAlunosIndexRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/api/public/strava/webhook': {
-      id: '/api/public/strava/webhook'
-      path: '/api/public/strava/webhook'
-      fullPath: '/api/public/strava/webhook'
-      preLoaderRoute: typeof ApiPublicStravaWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/strava/callback': {
-      id: '/api/public/strava/callback'
-      path: '/api/public/strava/callback'
-      fullPath: '/api/public/strava/callback'
-      preLoaderRoute: typeof ApiPublicStravaCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/strava-sync': {
-      id: '/api/public/hooks/strava-sync'
-      path: '/api/public/hooks/strava-sync'
-      fullPath: '/api/public/hooks/strava-sync'
-      preLoaderRoute: typeof ApiPublicHooksStravaSyncRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/enqueue-reminders': {
-      id: '/api/public/hooks/enqueue-reminders'
-      path: '/api/public/hooks/enqueue-reminders'
-      fullPath: '/api/public/hooks/enqueue-reminders'
-      preLoaderRoute: typeof ApiPublicHooksEnqueueRemindersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/dispatch-rest-pushes': {
-      id: '/api/public/hooks/dispatch-rest-pushes'
-      path: '/api/public/hooks/dispatch-rest-pushes'
-      fullPath: '/api/public/hooks/dispatch-rest-pushes'
-      preLoaderRoute: typeof ApiPublicHooksDispatchRestPushesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/dispatch-push-outbox': {
-      id: '/api/public/hooks/dispatch-push-outbox'
-      path: '/api/public/hooks/dispatch-push-outbox'
-      fullPath: '/api/public/hooks/dispatch-push-outbox'
-      preLoaderRoute: typeof ApiPublicHooksDispatchPushOutboxRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/app/treinos/$id': {
-      id: '/_authenticated/app/treinos/$id'
-      path: '/treinos/$id'
-      fullPath: '/app/treinos/$id'
-      preLoaderRoute: typeof AuthenticatedAppTreinosIdRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/sessao/$id': {
-      id: '/_authenticated/app/sessao/$id'
-      path: '/sessao/$id'
-      fullPath: '/app/sessao/$id'
-      preLoaderRoute: typeof AuthenticatedAppSessaoIdRouteImport
-      parentRoute: typeof AuthenticatedAppRoute
-    }
-    '/_authenticated/app/grupos/$id': {
-      id: '/_authenticated/app/grupos/$id'
-      path: '/grupos/$id'
-      fullPath: '/app/grupos/$id'
-      preLoaderRoute: typeof AuthenticatedAppGruposIdRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/app/alunos/$id': {
@@ -931,12 +867,89 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppAlunosIdRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
-    '/_authenticated/app/sessao/$id/editar': {
-      id: '/_authenticated/app/sessao/$id/editar'
-      path: '/editar'
-      fullPath: '/app/sessao/$id/editar'
-      preLoaderRoute: typeof AuthenticatedAppSessaoIdEditarRouteImport
-      parentRoute: typeof AuthenticatedAppSessaoIdRoute
+    '/_authenticated/app/grupos/': {
+      id: '/_authenticated/app/grupos/'
+      path: '/grupos'
+      fullPath: '/app/grupos/'
+      preLoaderRoute: typeof AuthenticatedAppGruposIndexRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/grupos/$id': {
+      id: '/_authenticated/app/grupos/$id'
+      path: '/grupos/$id'
+      fullPath: '/app/grupos/$id'
+      preLoaderRoute: typeof AuthenticatedAppGruposIdRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/sessao/$id': {
+      id: '/_authenticated/app/sessao/$id'
+      path: '/sessao/$id'
+      fullPath: '/app/sessao/$id'
+      preLoaderRoute: typeof AuthenticatedAppSessaoIdRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/treinos/': {
+      id: '/_authenticated/app/treinos/'
+      path: '/treinos'
+      fullPath: '/app/treinos/'
+      preLoaderRoute: typeof AuthenticatedAppTreinosIndexRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/treinos/$id': {
+      id: '/_authenticated/app/treinos/$id'
+      path: '/treinos/$id'
+      fullPath: '/app/treinos/$id'
+      preLoaderRoute: typeof AuthenticatedAppTreinosIdRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/api/public/hooks/dispatch-push-outbox': {
+      id: '/api/public/hooks/dispatch-push-outbox'
+      path: '/api/public/hooks/dispatch-push-outbox'
+      fullPath: '/api/public/hooks/dispatch-push-outbox'
+      preLoaderRoute: typeof ApiPublicHooksDispatchPushOutboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/dispatch-rest-pushes': {
+      id: '/api/public/hooks/dispatch-rest-pushes'
+      path: '/api/public/hooks/dispatch-rest-pushes'
+      fullPath: '/api/public/hooks/dispatch-rest-pushes'
+      preLoaderRoute: typeof ApiPublicHooksDispatchRestPushesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/enqueue-reminders': {
+      id: '/api/public/hooks/enqueue-reminders'
+      path: '/api/public/hooks/enqueue-reminders'
+      fullPath: '/api/public/hooks/enqueue-reminders'
+      preLoaderRoute: typeof ApiPublicHooksEnqueueRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/strava-sync': {
+      id: '/api/public/hooks/strava-sync'
+      path: '/api/public/hooks/strava-sync'
+      fullPath: '/api/public/hooks/strava-sync'
+      preLoaderRoute: typeof ApiPublicHooksStravaSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/opengym/$': {
+      id: '/api/public/opengym/$'
+      path: '/api/public/opengym/$'
+      fullPath: '/api/public/opengym/$'
+      preLoaderRoute: typeof ApiPublicOpengymSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/strava/callback': {
+      id: '/api/public/strava/callback'
+      path: '/api/public/strava/callback'
+      fullPath: '/api/public/strava/callback'
+      preLoaderRoute: typeof ApiPublicStravaCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/strava/webhook': {
+      id: '/api/public/strava/webhook'
+      path: '/api/public/strava/webhook'
+      fullPath: '/api/public/strava/webhook'
+      preLoaderRoute: typeof ApiPublicStravaWebhookRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/app/grupos/$id/classificacao': {
       id: '/_authenticated/app/grupos/$id/classificacao'
@@ -944,6 +957,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/grupos/$id/classificacao'
       preLoaderRoute: typeof AuthenticatedAppGruposIdClassificacaoRouteImport
       parentRoute: typeof AuthenticatedAppGruposIdRoute
+    }
+    '/_authenticated/app/sessao/$id/editar': {
+      id: '/_authenticated/app/sessao/$id/editar'
+      path: '/editar'
+      fullPath: '/app/sessao/$id/editar'
+      preLoaderRoute: typeof AuthenticatedAppSessaoIdEditarRouteImport
+      parentRoute: typeof AuthenticatedAppSessaoIdRoute
     }
   }
 }
@@ -1059,6 +1079,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksDispatchRestPushesRoute: ApiPublicHooksDispatchRestPushesRoute,
   ApiPublicHooksEnqueueRemindersRoute: ApiPublicHooksEnqueueRemindersRoute,
   ApiPublicHooksStravaSyncRoute: ApiPublicHooksStravaSyncRoute,
+  ApiPublicOpengymSplatRoute: ApiPublicOpengymSplatRoute,
   ApiPublicStravaCallbackRoute: ApiPublicStravaCallbackRoute,
   ApiPublicStravaWebhookRoute: ApiPublicStravaWebhookRoute,
 }
